@@ -1,0 +1,66 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:00:08+08:00
+repo id                    repo name
+portal-extension           Campus portal signed offline RPM extension
+portal-local               openEuler 24.03 LTS SP4 local DVD
+Campus portal signed offline RPM extension      608 kB/s | 1.5 kB     00:00    
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Package rsyslog-8.2312.0-10.oe2403sp4.x86_64 is already installed.
+Dependencies resolved.
+================================================================================
+ Package               Arch     Version                Repository          Size
+================================================================================
+Installing:
+ httpd-tools           x86_64   2.4.58-20.oe2403sp4    portal-local        70 k
+ node_exporter         x86_64   1.7.0-3.oe2403sp4      portal-extension   4.5 M
+Installing dependencies:
+ apr                   x86_64   1.7.4-4.oe2403sp4      portal-local       111 k
+ apr-util              x86_64   1.6.3-2.oe2403sp4      portal-local       110 k
+ mariadb-connector-c   x86_64   3.3.18-1.oe2403sp4     portal-local       187 k
+
+Transaction Summary
+================================================================================
+Install  5 Packages
+
+Total size: 5.0 M
+Total download size: 4.5 M
+Installed size: 16 M
+Downloading Packages:
+node_exporter-1.7.0-3.oe2403sp4.x86_64.rpm      196 MB/s | 4.5 MB     00:00    
+--------------------------------------------------------------------------------
+Total                                           186 MB/s | 4.5 MB     00:00     
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Running scriptlet: mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64          1/1 
+  Preparing        :                                                        1/1 
+  Running scriptlet: apr-1.7.4-4.oe2403sp4.x86_64                           1/5 
+  Installing       : apr-1.7.4-4.oe2403sp4.x86_64                           1/5 
+  Running scriptlet: apr-1.7.4-4.oe2403sp4.x86_64                           1/5 
+  Installing       : mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64          2/5 
+  Running scriptlet: apr-util-1.6.3-2.oe2403sp4.x86_64                      3/5 
+  Installing       : apr-util-1.6.3-2.oe2403sp4.x86_64                      3/5 
+  Running scriptlet: apr-util-1.6.3-2.oe2403sp4.x86_64                      3/5 
+  Installing       : httpd-tools-2.4.58-20.oe2403sp4.x86_64                 4/5 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64                 5/5 
+  Installing       : node_exporter-1.7.0-3.oe2403sp4.x86_64                 5/5 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64                 5/5 
+  Verifying        : node_exporter-1.7.0-3.oe2403sp4.x86_64                 1/5 
+  Verifying        : apr-1.7.4-4.oe2403sp4.x86_64                           2/5 
+  Verifying        : apr-util-1.6.3-2.oe2403sp4.x86_64                      3/5 
+  Verifying        : httpd-tools-2.4.58-20.oe2403sp4.x86_64                 4/5 
+  Verifying        : mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64          5/5 
+
+Installed:
+  apr-1.7.4-4.oe2403sp4.x86_64                                                  
+  apr-util-1.6.3-2.oe2403sp4.x86_64                                             
+  httpd-tools-2.4.58-20.oe2403sp4.x86_64                                        
+  mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64                                 
+  node_exporter-1.7.0-3.oe2403sp4.x86_64                                        
+
+Complete!
+Enforcing

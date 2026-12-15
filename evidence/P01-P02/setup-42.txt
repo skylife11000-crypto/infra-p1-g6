@@ -1,0 +1,91 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T11:57:25+08:00
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Package bind-utils-32:9.20.21-2.oe2403sp4.x86_64 is already installed.
+Dependencies resolved.
+================================================================================
+ Package                      Arch   Version                 Repository    Size
+================================================================================
+Installing:
+ bind                         x86_64 32:9.20.21-2.oe2403sp4  portal-local 300 k
+Installing dependencies:
+ bind-dnssec-doc              noarch 32:9.20.21-2.oe2403sp4  portal-local  37 k
+ checkpolicy                  x86_64 3.5-3.oe2403sp4         portal-local 296 k
+ policycoreutils-python-utils noarch 3.5-4.oe2403sp4         portal-local  23 k
+ python3-IPy                  noarch 1.01-2.oe2403sp4        portal-local  45 k
+ python3-audit                x86_64 1:3.1.2-14.oe2403sp4    portal-local  77 k
+ python3-libselinux           x86_64 3.5-9.oe2403sp4         portal-local 176 k
+ python3-libsemanage          x86_64 3.5-7.oe2403sp4         portal-local  72 k
+ python3-policycoreutils      noarch 3.5-4.oe2403sp4         portal-local 2.2 M
+ python3-setools              x86_64 4.4.3-1.oe2403sp4       portal-local 658 k
+Installing weak dependencies:
+ bind-dnssec-utils            x86_64 32:9.20.21-2.oe2403sp4  portal-local 114 k
+
+Transaction Summary
+================================================================================
+Install  11 Packages
+
+Total size: 4.0 M
+Installed size: 13 M
+Downloading Packages:
+openEuler 24.03 LTS SP4 local DVD               2.9 MB/s | 3.0 kB     00:00    
+Importing GPG key 0xB675600B:
+ Userid     : "openeuler <openeuler@compass-ci.com>"
+ Fingerprint: 8AA1 6BF9 F2CA 5244 010D CA96 3B47 7C60 B675 600B
+ From       : /srv/openeuler/RPM-GPG-KEY-openEuler
+Key imported successfully
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1 
+  Installing       : python3-libselinux-3.5-9.oe2403sp4.x86_64             1/11 
+  Installing       : python3-libsemanage-3.5-7.oe2403sp4.x86_64            2/11 
+  Installing       : python3-setools-4.4.3-1.oe2403sp4.x86_64              3/11 
+  Installing       : python3-audit-1:3.1.2-14.oe2403sp4.x86_64             4/11 
+  Installing       : python3-IPy-1.01-2.oe2403sp4.noarch                   5/11 
+  Running scriptlet: checkpolicy-3.5-3.oe2403sp4.x86_64                    6/11 
+  Installing       : checkpolicy-3.5-3.oe2403sp4.x86_64                    6/11 
+  Running scriptlet: checkpolicy-3.5-3.oe2403sp4.x86_64                    6/11 
+  Installing       : python3-policycoreutils-3.5-4.oe2403sp4.noarch        7/11 
+  Installing       : policycoreutils-python-utils-3.5-4.oe2403sp4.noarc    8/11 
+  Installing       : bind-dnssec-doc-32:9.20.21-2.oe2403sp4.noarch         9/11 
+  Installing       : bind-dnssec-utils-32:9.20.21-2.oe2403sp4.x86_64      10/11 
+  Running scriptlet: bind-32:9.20.21-2.oe2403sp4.x86_64                   11/11 
+  Installing       : bind-32:9.20.21-2.oe2403sp4.x86_64                   11/11 
+  Running scriptlet: bind-32:9.20.21-2.oe2403sp4.x86_64                   11/11 
+/usr/lib/tmpfiles.d/dbus.conf:13: Line references path below legacy directory /var/run/, updating /var/run/dbus/containers → /run/dbus/containers; please update the tmpfiles.d/ drop-in file accordingly.
+
+  Verifying        : bind-32:9.20.21-2.oe2403sp4.x86_64                    1/11 
+  Verifying        : bind-dnssec-doc-32:9.20.21-2.oe2403sp4.noarch         2/11 
+  Verifying        : bind-dnssec-utils-32:9.20.21-2.oe2403sp4.x86_64       3/11 
+  Verifying        : checkpolicy-3.5-3.oe2403sp4.x86_64                    4/11 
+  Verifying        : policycoreutils-python-utils-3.5-4.oe2403sp4.noarc    5/11 
+  Verifying        : python3-IPy-1.01-2.oe2403sp4.noarch                   6/11 
+  Verifying        : python3-audit-1:3.1.2-14.oe2403sp4.x86_64             7/11 
+  Verifying        : python3-libselinux-3.5-9.oe2403sp4.x86_64             8/11 
+  Verifying        : python3-libsemanage-3.5-7.oe2403sp4.x86_64            9/11 
+  Verifying        : python3-policycoreutils-3.5-4.oe2403sp4.noarch       10/11 
+  Verifying        : python3-setools-4.4.3-1.oe2403sp4.x86_64             11/11 
+
+Installed:
+  bind-32:9.20.21-2.oe2403sp4.x86_64                                            
+  bind-dnssec-doc-32:9.20.21-2.oe2403sp4.noarch                                 
+  bind-dnssec-utils-32:9.20.21-2.oe2403sp4.x86_64                               
+  checkpolicy-3.5-3.oe2403sp4.x86_64                                            
+  policycoreutils-python-utils-3.5-4.oe2403sp4.noarch                           
+  python3-IPy-1.01-2.oe2403sp4.noarch                                           
+  python3-audit-1:3.1.2-14.oe2403sp4.x86_64                                     
+  python3-libselinux-3.5-9.oe2403sp4.x86_64                                     
+  python3-libsemanage-3.5-7.oe2403sp4.x86_64                                    
+  python3-policycoreutils-3.5-4.oe2403sp4.noarch                                
+  python3-setools-4.4.3-1.oe2403sp4.x86_64                                      
+
+Complete!
+success
+success
+Created symlink /etc/systemd/system/multi-user.target.wants/named.service → /usr/lib/systemd/system/named.service.
+active

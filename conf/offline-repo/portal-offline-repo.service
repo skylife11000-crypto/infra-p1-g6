@@ -1,0 +1,17 @@
+[Unit]
+Description=Campus portal offline RPM repository
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -m http.server 8080 --bind 192.168.100.11 --directory /srv/portal-extra
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:21:10+08:00
+portal.edu.cn.		300	IN	SOA	ns1.portal.edu.cn. hostmaster.portal.edu.cn. 2026121502 300 60 604800 300
+portal.edu.cn.		300	IN	NS	ns2.portal.edu.cn.
+portal.edu.cn.		300	IN	NS	ns1.portal.edu.cn.
+www.portal.edu.cn.	300	IN	A	192.168.100.100
+dual.portal.edu.cn.	300	IN	A	192.168.100.101
+dual.portal.edu.cn.	300	IN	A	192.168.100.100
+ns1.portal.edu.cn.	300	IN	A	192.168.100.11
+ns2.portal.edu.cn.	300	IN	A	192.168.100.42
+100.100.168.192.in-addr.arpa. 300 IN	PTR	www.portal.edu.cn.
+
+; <<>> DiG 9.20.21 <<>> +norecurse axfr portal.edu.cn @192.168.100.42
+;; global options: +cmd
+portal.edu.cn.		300	IN	SOA	ns1.portal.edu.cn. hostmaster.portal.edu.cn. 2026121502 300 60 604800 300
+portal.edu.cn.		300	IN	NS	ns1.portal.edu.cn.
+portal.edu.cn.		300	IN	NS	ns2.portal.edu.cn.
+dual.portal.edu.cn.	300	IN	A	192.168.100.100
+dual.portal.edu.cn.	300	IN	A	192.168.100.101
+ns1.portal.edu.cn.	300	IN	A	192.168.100.11
+ns2.portal.edu.cn.	300	IN	A	192.168.100.42
+www.portal.edu.cn.	300	IN	A	192.168.100.100
+portal.edu.cn.		300	IN	SOA	ns1.portal.edu.cn. hostmaster.portal.edu.cn. 2026121502 300 60 604800 300
+;; Query time: 3 msec
+;; SERVER: 192.168.100.42#53(192.168.100.42) (TCP)
+;; WHEN: Tue Dec 15 12:21:11 CST 2026
+;; XFR size: 9 records (messages 1, bytes 278)
+

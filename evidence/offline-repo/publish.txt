@@ -1,0 +1,64 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:00:05+08:00
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Dependencies resolved.
+================================================================================
+ Package           Arch        Version                  Repository         Size
+================================================================================
+Installing:
+ createrepo_c      x86_64      1.0.1-3.oe2403sp4        portal-local      146 k
+Installing dependencies:
+ drpm              x86_64      0.5.2-1.oe2403sp4        portal-local       59 k
+
+Transaction Summary
+================================================================================
+Install  2 Packages
+
+Total size: 205 k
+Installed size: 567 k
+Downloading Packages:
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1 
+  Installing       : drpm-0.5.2-1.oe2403sp4.x86_64                          1/2 
+  Installing       : createrepo_c-1.0.1-3.oe2403sp4.x86_64                  2/2 
+  Running scriptlet: createrepo_c-1.0.1-3.oe2403sp4.x86_64                  2/2 
+  Verifying        : createrepo_c-1.0.1-3.oe2403sp4.x86_64                  1/2 
+  Verifying        : drpm-0.5.2-1.oe2403sp4.x86_64                          2/2 
+
+Installed:
+  createrepo_c-1.0.1-3.oe2403sp4.x86_64      drpm-0.5.2-1.oe2403sp4.x86_64     
+
+Complete!
+/home/ops/portal-extra-stage/rpms/node_exporter-1.7.0-3.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/mecab-0.996-2.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/mysql-errmsg-8.0.46-1.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/mysql-selinux-1.0.10-1.oe2403sp4.noarch.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/mysql-server-8.0.46-1.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-1.24.0-13.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-all-modules-1.24.0-13.oe2403sp4.noarch.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-filesystem-1.24.0-13.oe2403sp4.noarch.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-mod-http-image-filter-1.24.0-13.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-mod-http-perl-1.24.0-13.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-mod-http-xslt-filter-1.24.0-13.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-mod-mail-1.24.0-13.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/nginx-mod-stream-1.24.0-13.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/php-common-8.3.31-2.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/php-fpm-8.3.31-2.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/php-mysqlnd-8.3.31-2.oe2403sp4.x86_64.rpm: digests signatures OK
+/home/ops/portal-extra-stage/rpms/php-pdo-8.3.31-2.oe2403sp4.x86_64.rpm: digests signatures OK
+Directory walk started
+Directory walk done - 17 packages
+Loaded information about 0 packages
+Temporary output repo path: /srv/portal-extra/.repodata/
+Pool started (with 5 workers)
+Pool finished
+Created symlink /etc/systemd/system/multi-user.target.wants/portal-offline-repo.service → /etc/systemd/system/portal-offline-repo.service.
+success
+success
+active

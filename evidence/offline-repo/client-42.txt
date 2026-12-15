@@ -1,0 +1,100 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T12:00:10+08:00
+repo id                    repo name
+portal-extension           Campus portal signed offline RPM extension
+portal-local               openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Package policycoreutils-python-utils-3.5-4.oe2403sp4.noarch is already installed.
+Package rsyslog-8.2312.0-10.oe2403sp4.x86_64 is already installed.
+Dependencies resolved.
+================================================================================
+ Package          Arch      Version                   Repository           Size
+================================================================================
+Installing:
+ mysql-server     x86_64    8.0.46-1.oe2403sp4        portal-extension     32 M
+ node_exporter    x86_64    1.7.0-3.oe2403sp4         portal-extension    4.5 M
+Installing dependencies:
+ abseil-cpp       x86_64    20230802.1-6.oe2403sp4    portal-local        509 k
+ libaio           x86_64    0.3.113-10.oe2403sp4      portal-local         20 k
+ mecab            x86_64    0.996-2.oe2403sp4         portal-extension    376 k
+ mysql            x86_64    8.0.46-1.oe2403sp4        portal-local         13 M
+ mysql-common     x86_64    8.0.46-1.oe2403sp4        portal-local         27 k
+ mysql-config     x86_64    8.0.46-1.oe2403sp4        portal-local        7.6 k
+ mysql-errmsg     x86_64    8.0.46-1.oe2403sp4        portal-extension    578 k
+ mysql-selinux    noarch    1.0.10-1.oe2403sp4        portal-extension     31 k
+ protobuf-lite    x86_64    25.1-13.oe2403sp4         portal-local        222 k
+
+Transaction Summary
+================================================================================
+Install  11 Packages
+
+Total size: 52 M
+Total download size: 38 M
+Installed size: 266 M
+Downloading Packages:
+(1/5): mysql-selinux-1.0.10-1.oe2403sp4.noarch. 1.9 MB/s |  31 kB     00:00    
+(2/5): mecab-0.996-2.oe2403sp4.x86_64.rpm        11 MB/s | 376 kB     00:00    
+(3/5): mysql-errmsg-8.0.46-1.oe2403sp4.x86_64.r  14 MB/s | 578 kB     00:00    
+(4/5): node_exporter-1.7.0-3.oe2403sp4.x86_64.r  60 MB/s | 4.5 MB     00:00    
+(5/5): mysql-server-8.0.46-1.oe2403sp4.x86_64.r  68 MB/s |  32 MB     00:00    
+--------------------------------------------------------------------------------
+Total                                            77 MB/s |  38 MB     00:00     
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1 
+  Installing       : mysql-config-8.0.46-1.oe2403sp4.x86_64                1/11 
+  Installing       : mysql-common-8.0.46-1.oe2403sp4.x86_64                2/11 
+  Installing       : abseil-cpp-20230802.1-6.oe2403sp4.x86_64              3/11 
+  Installing       : protobuf-lite-25.1-13.oe2403sp4.x86_64                4/11 
+  Installing       : mysql-errmsg-8.0.46-1.oe2403sp4.x86_64                5/11 
+  Installing       : mysql-8.0.46-1.oe2403sp4.x86_64                       6/11 
+  Installing       : libaio-0.3.113-10.oe2403sp4.x86_64                    7/11 
+  Running scriptlet: mysql-selinux-1.0.10-1.oe2403sp4.noarch               8/11 
+  Installing       : mysql-selinux-1.0.10-1.oe2403sp4.noarch               8/11 
+  Running scriptlet: mysql-selinux-1.0.10-1.oe2403sp4.noarch               8/11 
+libsemanage.semanage_direct_install_info: Overriding mysql module at lower priority 100 with module at priority 200.
+
+  Installing       : mecab-0.996-2.oe2403sp4.x86_64                        9/11 
+  Running scriptlet: mecab-0.996-2.oe2403sp4.x86_64                        9/11 
+  Running scriptlet: mysql-server-8.0.46-1.oe2403sp4.x86_64               10/11 
+  Installing       : mysql-server-8.0.46-1.oe2403sp4.x86_64               10/11 
+  Running scriptlet: mysql-server-8.0.46-1.oe2403sp4.x86_64               10/11 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64               11/11 
+  Installing       : node_exporter-1.7.0-3.oe2403sp4.x86_64               11/11 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64               11/11 
+  Running scriptlet: mysql-selinux-1.0.10-1.oe2403sp4.noarch              11/11 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64               11/11 
+/usr/lib/tmpfiles.d/dbus.conf:13: Line references path below legacy directory /var/run/, updating /var/run/dbus/containers → /run/dbus/containers; please update the tmpfiles.d/ drop-in file accordingly.
+
+  Verifying        : mecab-0.996-2.oe2403sp4.x86_64                        1/11 
+  Verifying        : mysql-errmsg-8.0.46-1.oe2403sp4.x86_64                2/11 
+  Verifying        : mysql-selinux-1.0.10-1.oe2403sp4.noarch               3/11 
+  Verifying        : mysql-server-8.0.46-1.oe2403sp4.x86_64                4/11 
+  Verifying        : node_exporter-1.7.0-3.oe2403sp4.x86_64                5/11 
+  Verifying        : abseil-cpp-20230802.1-6.oe2403sp4.x86_64              6/11 
+  Verifying        : libaio-0.3.113-10.oe2403sp4.x86_64                    7/11 
+  Verifying        : mysql-8.0.46-1.oe2403sp4.x86_64                       8/11 
+  Verifying        : mysql-common-8.0.46-1.oe2403sp4.x86_64                9/11 
+  Verifying        : mysql-config-8.0.46-1.oe2403sp4.x86_64               10/11 
+  Verifying        : protobuf-lite-25.1-13.oe2403sp4.x86_64               11/11 
+
+Installed:
+  abseil-cpp-20230802.1-6.oe2403sp4.x86_64                                      
+  libaio-0.3.113-10.oe2403sp4.x86_64                                            
+  mecab-0.996-2.oe2403sp4.x86_64                                                
+  mysql-8.0.46-1.oe2403sp4.x86_64                                               
+  mysql-common-8.0.46-1.oe2403sp4.x86_64                                        
+  mysql-config-8.0.46-1.oe2403sp4.x86_64                                        
+  mysql-errmsg-8.0.46-1.oe2403sp4.x86_64                                        
+  mysql-selinux-1.0.10-1.oe2403sp4.noarch                                       
+  mysql-server-8.0.46-1.oe2403sp4.x86_64                                        
+  node_exporter-1.7.0-3.oe2403sp4.x86_64                                        
+  protobuf-lite-25.1-13.oe2403sp4.x86_64                                        
+
+Complete!
+Enforcing

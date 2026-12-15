@@ -1,0 +1,85 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T11:57:40+08:00
+
+; <<>> DiG 9.20.21 <<>> www.portal.edu.cn @192.168.100.11
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 46595
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 832b3875d343b381010000006b20bab485b0900ec2a99eeb (good)
+;; QUESTION SECTION:
+;www.portal.edu.cn.		IN	A
+
+;; ANSWER SECTION:
+www.portal.edu.cn.	300	IN	A	192.168.100.100
+
+;; Query time: 0 msec
+;; SERVER: 192.168.100.11#53(192.168.100.11) (UDP)
+;; WHEN: Tue Dec 15 11:57:40 CST 2026
+;; MSG SIZE  rcvd: 90
+
+
+; <<>> DiG 9.20.21 <<>> -x 192.168.100.100 @192.168.100.11
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 18195
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 5fc343317a9666ce010000006b20bab4562d0e721788b76b (good)
+;; QUESTION SECTION:
+;100.100.168.192.in-addr.arpa.	IN	PTR
+
+;; ANSWER SECTION:
+100.100.168.192.in-addr.arpa. 300 IN	PTR	www.portal.edu.cn.
+
+;; Query time: 0 msec
+;; SERVER: 192.168.100.11#53(192.168.100.11) (UDP)
+;; WHEN: Tue Dec 15 11:57:40 CST 2026
+;; MSG SIZE  rcvd: 116
+
+
+; <<>> DiG 9.20.21 <<>> axfr portal.edu.cn @192.168.100.42
+;; global options: +cmd
+portal.edu.cn.		300	IN	SOA	ns1.portal.edu.cn. hostmaster.portal.edu.cn. 2026121501 300 60 604800 300
+portal.edu.cn.		300	IN	NS	ns1.portal.edu.cn.
+portal.edu.cn.		300	IN	NS	ns2.portal.edu.cn.
+ns1.portal.edu.cn.	300	IN	A	192.168.100.11
+ns2.portal.edu.cn.	300	IN	A	192.168.100.42
+www.portal.edu.cn.	300	IN	A	192.168.100.100
+portal.edu.cn.		300	IN	SOA	ns1.portal.edu.cn. hostmaster.portal.edu.cn. 2026121501 300 60 604800 300
+;; Query time: 1 msec
+;; SERVER: 192.168.100.42#53(192.168.100.42) (TCP)
+;; WHEN: Tue Dec 15 11:57:40 CST 2026
+;; XFR size: 7 records (messages 1, bytes 241)
+
+
+; <<>> DiG 9.20.21 <<>> -x 192.168.100.100 @192.168.100.42
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 44855
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: be00ef2f75c98ac5010000006b20bab450f7c9cc977f1f7c (good)
+;; QUESTION SECTION:
+;100.100.168.192.in-addr.arpa.	IN	PTR
+
+;; ANSWER SECTION:
+100.100.168.192.in-addr.arpa. 300 IN	PTR	www.portal.edu.cn.
+
+;; Query time: 0 msec
+;; SERVER: 192.168.100.42#53(192.168.100.42) (UDP)
+;; WHEN: Tue Dec 15 11:57:40 CST 2026
+;; MSG SIZE  rcvd: 116
+

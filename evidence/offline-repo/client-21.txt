@@ -1,0 +1,188 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:00:08+08:00
+repo id                    repo name
+portal-extension           Campus portal signed offline RPM extension
+portal-local               openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Package rsyslog-8.2312.0-10.oe2403sp4.x86_64 is already installed.
+Dependencies resolved.
+================================================================================
+ Package                    Arch   Version               Repository        Size
+================================================================================
+Installing:
+ keepalived                 x86_64 2.2.8-1.oe2403sp4     portal-local     337 k
+ nginx                      x86_64 1:1.24.0-13.oe2403sp4 portal-extension 499 k
+ node_exporter              x86_64 1.7.0-3.oe2403sp4     portal-extension 4.5 M
+ policycoreutils-python-utils
+                            noarch 3.5-4.oe2403sp4       portal-local      23 k
+Installing dependencies:
+ checkpolicy                x86_64 3.5-3.oe2403sp4       portal-local     296 k
+ gd                         x86_64 2.3.3-4.oe2403sp4     portal-local     123 k
+ gperftools-libs            x86_64 2.15-4.oe2403sp4      portal-local     259 k
+ libXpm                     x86_64 3.5.17-2.oe2403sp4    portal-local      40 k
+ libunwind                  x86_64 2:1.7.2-4.oe2403sp4   portal-local      56 k
+ libwebp                    x86_64 1.3.2-3.oe2403sp4     portal-local     249 k
+ libxslt                    x86_64 1.1.39-7.oe2403sp4    portal-local     178 k
+ lm_sensors                 x86_64 3.6.0-8.oe2403sp4     portal-local     140 k
+ mariadb-connector-c        x86_64 3.3.18-1.oe2403sp4    portal-local     187 k
+ net-snmp                   x86_64 1:5.9.3-6.oe2403sp4   portal-local     804 k
+ net-snmp-libs              x86_64 1:5.9.3-6.oe2403sp4   portal-local     613 k
+ nginx-all-modules          noarch 1:1.24.0-13.oe2403sp4 portal-extension 3.8 k
+ nginx-filesystem           noarch 1:1.24.0-13.oe2403sp4 portal-extension 4.8 k
+ nginx-mod-http-image-filter
+                            x86_64 1:1.24.0-13.oe2403sp4 portal-extension  17 k
+ nginx-mod-http-perl        x86_64 1:1.24.0-13.oe2403sp4 portal-extension  27 k
+ nginx-mod-http-xslt-filter x86_64 1:1.24.0-13.oe2403sp4 portal-extension  16 k
+ nginx-mod-mail             x86_64 1:1.24.0-13.oe2403sp4 portal-extension  48 k
+ nginx-mod-stream           x86_64 1:1.24.0-13.oe2403sp4 portal-extension  71 k
+ python3-IPy                noarch 1.01-2.oe2403sp4      portal-local      45 k
+ python3-audit              x86_64 1:3.1.2-14.oe2403sp4  portal-local      77 k
+ python3-libselinux         x86_64 3.5-9.oe2403sp4       portal-local     176 k
+ python3-libsemanage        x86_64 3.5-7.oe2403sp4       portal-local      72 k
+ python3-policycoreutils    noarch 3.5-4.oe2403sp4       portal-local     2.2 M
+ python3-setools            x86_64 4.4.3-1.oe2403sp4     portal-local     658 k
+
+Transaction Summary
+================================================================================
+Install  28 Packages
+
+Total size: 12 M
+Total download size: 5.2 M
+Installed size: 39 M
+Downloading Packages:
+(1/9): nginx-filesystem-1.24.0-13.oe2403sp4.noa 431 kB/s | 4.8 kB     00:00    
+(2/9): nginx-1.24.0-13.oe2403sp4.x86_64.rpm      18 MB/s | 499 kB     00:00    
+(3/9): nginx-all-modules-1.24.0-13.oe2403sp4.no 131 kB/s | 3.8 kB     00:00    
+(4/9): nginx-mod-http-image-filter-1.24.0-13.oe 812 kB/s |  17 kB     00:00    
+(5/9): nginx-mod-http-perl-1.24.0-13.oe2403sp4. 1.9 MB/s |  27 kB     00:00    
+(6/9): nginx-mod-http-xslt-filter-1.24.0-13.oe2 954 kB/s |  16 kB     00:00    
+(7/9): nginx-mod-mail-1.24.0-13.oe2403sp4.x86_6 3.2 MB/s |  48 kB     00:00    
+(8/9): nginx-mod-stream-1.24.0-13.oe2403sp4.x86 3.8 MB/s |  71 kB     00:00    
+(9/9): node_exporter-1.7.0-3.oe2403sp4.x86_64.r  31 MB/s | 4.5 MB     00:00    
+--------------------------------------------------------------------------------
+Total                                            26 MB/s | 5.2 MB     00:00     
+Campus portal signed offline RPM extension      2.9 MB/s | 3.0 kB     00:00    
+Importing GPG key 0xB675600B:
+ Userid     : "openeuler <openeuler@compass-ci.com>"
+ Fingerprint: 8AA1 6BF9 F2CA 5244 010D CA96 3B47 7C60 B675 600B
+ From       : /srv/openeuler/RPM-GPG-KEY-openEuler
+Key imported successfully
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Running scriptlet: mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64          1/1 
+  Preparing        :                                                        1/1 
+  Installing       : python3-libselinux-3.5-9.oe2403sp4.x86_64             1/28 
+  Installing       : net-snmp-libs-1:5.9.3-6.oe2403sp4.x86_64              2/28 
+  Installing       : python3-libsemanage-3.5-7.oe2403sp4.x86_64            3/28 
+  Installing       : python3-setools-4.4.3-1.oe2403sp4.x86_64              4/28 
+  Installing       : python3-audit-1:3.1.2-14.oe2403sp4.x86_64             5/28 
+  Installing       : python3-IPy-1.01-2.oe2403sp4.noarch                   6/28 
+  Installing       : mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64         7/28 
+  Installing       : lm_sensors-3.6.0-8.oe2403sp4.x86_64                   8/28 
+  Running scriptlet: lm_sensors-3.6.0-8.oe2403sp4.x86_64                   8/28 
+Created symlink /etc/systemd/system/multi-user.target.wants/lm_sensors.service → /usr/lib/systemd/system/lm_sensors.service.
+
+  Installing       : net-snmp-1:5.9.3-6.oe2403sp4.x86_64                   9/28 
+  Running scriptlet: net-snmp-1:5.9.3-6.oe2403sp4.x86_64                   9/28 
+  Installing       : libxslt-1.1.39-7.oe2403sp4.x86_64                    10/28 
+  Running scriptlet: libxslt-1.1.39-7.oe2403sp4.x86_64                    10/28 
+  Installing       : libwebp-1.3.2-3.oe2403sp4.x86_64                     11/28 
+  Running scriptlet: libunwind-2:1.7.2-4.oe2403sp4.x86_64                 12/28 
+  Installing       : libunwind-2:1.7.2-4.oe2403sp4.x86_64                 12/28 
+  Installing       : gperftools-libs-2.15-4.oe2403sp4.x86_64              13/28 
+  Installing       : libXpm-3.5.17-2.oe2403sp4.x86_64                     14/28 
+  Installing       : gd-2.3.3-4.oe2403sp4.x86_64                          15/28 
+  Running scriptlet: gd-2.3.3-4.oe2403sp4.x86_64                          15/28 
+  Running scriptlet: checkpolicy-3.5-3.oe2403sp4.x86_64                   16/28 
+  Installing       : checkpolicy-3.5-3.oe2403sp4.x86_64                   16/28 
+  Running scriptlet: checkpolicy-3.5-3.oe2403sp4.x86_64                   16/28 
+  Installing       : python3-policycoreutils-3.5-4.oe2403sp4.noarch       17/28 
+  Running scriptlet: nginx-filesystem-1:1.24.0-13.oe2403sp4.noarch        18/28 
+  Installing       : nginx-filesystem-1:1.24.0-13.oe2403sp4.noarch        18/28 
+  Installing       : nginx-mod-http-image-filter-1:1.24.0-13.oe2403sp4.   19/28 
+  Running scriptlet: nginx-mod-http-image-filter-1:1.24.0-13.oe2403sp4.   19/28 
+  Installing       : nginx-mod-http-perl-1:1.24.0-13.oe2403sp4.x86_64     20/28 
+  Running scriptlet: nginx-mod-http-perl-1:1.24.0-13.oe2403sp4.x86_64     20/28 
+  Installing       : nginx-mod-http-xslt-filter-1:1.24.0-13.oe2403sp4.x   21/28 
+  Running scriptlet: nginx-mod-http-xslt-filter-1:1.24.0-13.oe2403sp4.x   21/28 
+  Installing       : nginx-mod-mail-1:1.24.0-13.oe2403sp4.x86_64          22/28 
+  Running scriptlet: nginx-mod-mail-1:1.24.0-13.oe2403sp4.x86_64          22/28 
+  Installing       : nginx-all-modules-1:1.24.0-13.oe2403sp4.noarch       23/28 
+  Installing       : nginx-1:1.24.0-13.oe2403sp4.x86_64                   24/28 
+  Running scriptlet: nginx-1:1.24.0-13.oe2403sp4.x86_64                   24/28 
+  Installing       : nginx-mod-stream-1:1.24.0-13.oe2403sp4.x86_64        25/28 
+  Running scriptlet: nginx-mod-stream-1:1.24.0-13.oe2403sp4.x86_64        25/28 
+  Installing       : policycoreutils-python-utils-3.5-4.oe2403sp4.noarc   26/28 
+  Installing       : keepalived-2.2.8-1.oe2403sp4.x86_64                  27/28 
+  Running scriptlet: keepalived-2.2.8-1.oe2403sp4.x86_64                  27/28 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64               28/28 
+  Installing       : node_exporter-1.7.0-3.oe2403sp4.x86_64               28/28 
+  Running scriptlet: node_exporter-1.7.0-3.oe2403sp4.x86_64               28/28 
+/usr/lib/tmpfiles.d/dbus.conf:13: Line references path below legacy directory /var/run/, updating /var/run/dbus/containers → /run/dbus/containers; please update the tmpfiles.d/ drop-in file accordingly.
+
+  Verifying        : nginx-1:1.24.0-13.oe2403sp4.x86_64                    1/28 
+  Verifying        : nginx-all-modules-1:1.24.0-13.oe2403sp4.noarch        2/28 
+  Verifying        : nginx-filesystem-1:1.24.0-13.oe2403sp4.noarch         3/28 
+  Verifying        : nginx-mod-http-image-filter-1:1.24.0-13.oe2403sp4.    4/28 
+  Verifying        : nginx-mod-http-perl-1:1.24.0-13.oe2403sp4.x86_64      5/28 
+  Verifying        : nginx-mod-http-xslt-filter-1:1.24.0-13.oe2403sp4.x    6/28 
+  Verifying        : nginx-mod-mail-1:1.24.0-13.oe2403sp4.x86_64           7/28 
+  Verifying        : nginx-mod-stream-1:1.24.0-13.oe2403sp4.x86_64         8/28 
+  Verifying        : node_exporter-1.7.0-3.oe2403sp4.x86_64                9/28 
+  Verifying        : checkpolicy-3.5-3.oe2403sp4.x86_64                   10/28 
+  Verifying        : gd-2.3.3-4.oe2403sp4.x86_64                          11/28 
+  Verifying        : gperftools-libs-2.15-4.oe2403sp4.x86_64              12/28 
+  Verifying        : keepalived-2.2.8-1.oe2403sp4.x86_64                  13/28 
+  Verifying        : libXpm-3.5.17-2.oe2403sp4.x86_64                     14/28 
+  Verifying        : libunwind-2:1.7.2-4.oe2403sp4.x86_64                 15/28 
+  Verifying        : libwebp-1.3.2-3.oe2403sp4.x86_64                     16/28 
+  Verifying        : libxslt-1.1.39-7.oe2403sp4.x86_64                    17/28 
+  Verifying        : lm_sensors-3.6.0-8.oe2403sp4.x86_64                  18/28 
+  Verifying        : mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64        19/28 
+  Verifying        : net-snmp-1:5.9.3-6.oe2403sp4.x86_64                  20/28 
+  Verifying        : net-snmp-libs-1:5.9.3-6.oe2403sp4.x86_64             21/28 
+  Verifying        : policycoreutils-python-utils-3.5-4.oe2403sp4.noarc   22/28 
+  Verifying        : python3-IPy-1.01-2.oe2403sp4.noarch                  23/28 
+  Verifying        : python3-audit-1:3.1.2-14.oe2403sp4.x86_64            24/28 
+  Verifying        : python3-libselinux-3.5-9.oe2403sp4.x86_64            25/28 
+  Verifying        : python3-libsemanage-3.5-7.oe2403sp4.x86_64           26/28 
+  Verifying        : python3-policycoreutils-3.5-4.oe2403sp4.noarch       27/28 
+  Verifying        : python3-setools-4.4.3-1.oe2403sp4.x86_64             28/28 
+
+Installed:
+  checkpolicy-3.5-3.oe2403sp4.x86_64                                            
+  gd-2.3.3-4.oe2403sp4.x86_64                                                   
+  gperftools-libs-2.15-4.oe2403sp4.x86_64                                       
+  keepalived-2.2.8-1.oe2403sp4.x86_64                                           
+  libXpm-3.5.17-2.oe2403sp4.x86_64                                              
+  libunwind-2:1.7.2-4.oe2403sp4.x86_64                                          
+  libwebp-1.3.2-3.oe2403sp4.x86_64                                              
+  libxslt-1.1.39-7.oe2403sp4.x86_64                                             
+  lm_sensors-3.6.0-8.oe2403sp4.x86_64                                           
+  mariadb-connector-c-3.3.18-1.oe2403sp4.x86_64                                 
+  net-snmp-1:5.9.3-6.oe2403sp4.x86_64                                           
+  net-snmp-libs-1:5.9.3-6.oe2403sp4.x86_64                                      
+  nginx-1:1.24.0-13.oe2403sp4.x86_64                                            
+  nginx-all-modules-1:1.24.0-13.oe2403sp4.noarch                                
+  nginx-filesystem-1:1.24.0-13.oe2403sp4.noarch                                 
+  nginx-mod-http-image-filter-1:1.24.0-13.oe2403sp4.x86_64                      
+  nginx-mod-http-perl-1:1.24.0-13.oe2403sp4.x86_64                              
+  nginx-mod-http-xslt-filter-1:1.24.0-13.oe2403sp4.x86_64                       
+  nginx-mod-mail-1:1.24.0-13.oe2403sp4.x86_64                                   
+  nginx-mod-stream-1:1.24.0-13.oe2403sp4.x86_64                                 
+  node_exporter-1.7.0-3.oe2403sp4.x86_64                                        
+  policycoreutils-python-utils-3.5-4.oe2403sp4.noarch                           
+  python3-IPy-1.01-2.oe2403sp4.noarch                                           
+  python3-audit-1:3.1.2-14.oe2403sp4.x86_64                                     
+  python3-libselinux-3.5-9.oe2403sp4.x86_64                                     
+  python3-libsemanage-3.5-7.oe2403sp4.x86_64                                    
+  python3-policycoreutils-3.5-4.oe2403sp4.noarch                                
+  python3-setools-4.4.3-1.oe2403sp4.x86_64                                      
+
+Complete!
+Enforcing

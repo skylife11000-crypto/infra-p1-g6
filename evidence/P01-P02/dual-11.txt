@@ -1,0 +1,18 @@
+
+Authorized users only. All activities may be monitored and reported.
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Package bind-32:9.20.21-2.oe2403sp4.x86_64 is already installed.
+Package bind-utils-32:9.20.21-2.oe2403sp4.x86_64 is already installed.
+Dependencies resolved.
+Nothing to do.
+Complete!
+zone portal.edu.cn/IN: loaded serial 2026121502
+OK
+zone 100.168.192.in-addr.arpa/IN: loaded serial 2026121502
+OK
+zone portal.edu.cn/IN: loaded serial 2026121502
+zone 100.168.192.in-addr.arpa/IN: loaded serial 2026121502
+success
+Warning: ALREADY_ENABLED: rule family="ipv4" source address="192.168.100.0/24" service name="dns" accept
+success
+active

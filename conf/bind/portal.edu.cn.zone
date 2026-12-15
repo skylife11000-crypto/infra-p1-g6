@@ -1,0 +1,10 @@
+$TTL 300
+@ IN SOA ns1.portal.edu.cn. hostmaster.portal.edu.cn. (
+   2026121502 300 60 604800 300 )
+  IN NS ns1.portal.edu.cn.
+  IN NS ns2.portal.edu.cn.
+ns1 IN A 192.168.100.11
+ns2 IN A 192.168.100.42
+www IN A 192.168.100.100
+dual IN A 192.168.100.100
+dual IN A 192.168.100.101

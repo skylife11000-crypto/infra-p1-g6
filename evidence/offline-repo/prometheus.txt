@@ -1,0 +1,42 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:12:33+08:00
+Campus portal signed offline RPM extension      912 kB/s | 1.5 kB     00:00    
+Campus portal signed offline RPM extension      2.2 MB/s |  11 kB     00:00    
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Dependencies resolved.
+================================================================================
+ Package         Arch       Version                  Repository            Size
+================================================================================
+Installing:
+ prometheus2     x86_64     2.53.3-1.oe2403sp4       portal-extension      43 M
+
+Transaction Summary
+================================================================================
+Install  1 Package
+
+Total download size: 43 M
+Installed size: 227 M
+Downloading Packages:
+prometheus2-2.53.3-1.oe2403sp4.x86_64.rpm       295 MB/s |  43 MB     00:00    
+--------------------------------------------------------------------------------
+Total                                           293 MB/s |  43 MB     00:00     
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1 
+  Running scriptlet: prometheus2-2.53.3-1.oe2403sp4.x86_64                  1/1 
+  Installing       : prometheus2-2.53.3-1.oe2403sp4.x86_64                  1/1 
+  Running scriptlet: prometheus2-2.53.3-1.oe2403sp4.x86_64                  1/1 
+  Verifying        : prometheus2-2.53.3-1.oe2403sp4.x86_64                  1/1 
+
+Installed:
+  prometheus2-2.53.3-1.oe2403sp4.x86_64                                         
+
+Complete!
+/etc/prometheus/prometheus.yml
+/usr/bin/promtool
+/usr/lib/systemd/system/prometheus.service
