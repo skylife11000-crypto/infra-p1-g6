@@ -1,0 +1,235 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T11:49:01+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+Reference ID    : 7F7F0101 ()
+Stratum         : 10
+Ref time (UTC)  : Tue Dec 15 03:48:45 2026
+System time     : 0.000000000 seconds fast of NTP time
+Last offset     : +0.000000000 seconds
+RMS offset      : 0.000000000 seconds
+Frequency       : 0.000 ppm slow
+Residual freq   : +0.000 ppm
+Skew            : 0.000 ppm
+Root delay      : 0.000000000 seconds
+Root dispersion : 0.000000000 seconds
+Update interval : 0.0 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+192.168.100.11 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T11:49:02+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+try: 1, refid: C0A8640B, correction: 0.000002740, skew: 5.045
+^* 192.168.100.11               10   6    37     8  +4976ns[ +259us] +/-  274us
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+Stratum         : 11
+Ref time (UTC)  : Tue Dec 15 03:48:53 2026
+System time     : 0.000002482 seconds fast of NTP time
+Last offset     : +0.000254005 seconds
+RMS offset      : 0.000254005 seconds
+Frequency       : 0.931 ppm slow
+Residual freq   : +0.092 ppm
+Skew            : 5.045 ppm
+Root delay      : 0.000547029 seconds
+Root dispersion : 0.000074993 seconds
+Update interval : 64.5 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.100.11               10   6    37     8  +4976ns[ +259us] +/-  274us
+192.168.100.21 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T11:49:02+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+try: 1, refid: C0A8640B, correction: 0.000071144, skew: 9.751
+^* 192.168.100.11               10   6    37     8   -491ns[ -325us] +/-  177us
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+Stratum         : 11
+Ref time (UTC)  : Tue Dec 15 03:48:54 2026
+System time     : 0.000070901 seconds slow of NTP time
+Last offset     : -0.000324588 seconds
+RMS offset      : 0.000324588 seconds
+Frequency       : 0.787 ppm slow
+Residual freq   : -0.002 ppm
+Skew            : 9.751 ppm
+Root delay      : 0.000353559 seconds
+Root dispersion : 0.000126812 seconds
+Update interval : 64.4 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.100.11               10   6    37     8   -491ns[ -325us] +/-  177us
+192.168.100.22 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web01.lab.local
+2026-12-15T11:49:02+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+try: 1, refid: C0A8640B, correction: 0.000122285, skew: 39.569
+^* 192.168.100.11               10   6    37     7   +130us[ +259us] +/-  610us
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+Stratum         : 11
+Ref time (UTC)  : Tue Dec 15 03:48:54 2026
+System time     : 0.000122278 seconds fast of NTP time
+Last offset     : +0.000128929 seconds
+RMS offset      : 0.000128929 seconds
+Frequency       : 3.736 ppm fast
+Residual freq   : +0.076 ppm
+Skew            : 39.569 ppm
+Root delay      : 0.001220073 seconds
+Root dispersion : 0.000521241 seconds
+Update interval : 64.7 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.100.11               10   6    37     7   +130us[ +259us] +/-  610us
+192.168.100.31 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web02.lab.local
+2026-12-15T11:49:03+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+try: 1, refid: C0A8640B, correction: 0.000437826, skew: 34.702
+^* 192.168.100.11               10   6    37     7    +42us[ +635us] +/-  620us
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+Stratum         : 11
+Ref time (UTC)  : Tue Dec 15 03:48:55 2026
+System time     : 0.000437669 seconds fast of NTP time
+Last offset     : +0.000592706 seconds
+RMS offset      : 0.000592706 seconds
+Frequency       : 0.576 ppm slow
+Residual freq   : +0.152 ppm
+Skew            : 34.702 ppm
+Root delay      : 0.001239597 seconds
+Root dispersion : 0.000435857 seconds
+Update interval : 64.4 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.100.11               10   6    37     7    +42us[ +635us] +/-  620us
+192.168.100.32 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T11:49:03+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+try: 1, refid: C0A8640B, correction: 0.000133800, skew: 7.544
+^* 192.168.100.11               10   6    37     6   -768ns[ -212us] +/-  383us
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+Stratum         : 11
+Ref time (UTC)  : Tue Dec 15 03:48:56 2026
+System time     : 0.000133681 seconds slow of NTP time
+Last offset     : -0.000211240 seconds
+RMS offset      : 0.000211240 seconds
+Frequency       : 3.571 ppm fast
+Residual freq   : -0.001 ppm
+Skew            : 7.544 ppm
+Root delay      : 0.000765906 seconds
+Root dispersion : 0.000093538 seconds
+Update interval : 64.5 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.100.11               10   6    37     6   -768ns[ -212us] +/-  383us
+192.168.100.41 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T11:49:03+08:00
+openEuler release 24.03 (LTS-SP4)
+active
+try: 1, refid: C0A8640B, correction: 0.000529982, skew: 31.223
+^* 192.168.100.11               10   6    37     5    +74us[ +789us] +/-  257us
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+Stratum         : 11
+Ref time (UTC)  : Tue Dec 15 03:48:58 2026
+System time     : 0.000529679 seconds fast of NTP time
+Last offset     : +0.000715123 seconds
+RMS offset      : 0.000715123 seconds
+Frequency       : 1.553 ppm slow
+Residual freq   : +1.445 ppm
+Skew            : 31.223 ppm
+Root delay      : 0.000512980 seconds
+Root dispersion : 0.000317383 seconds
+Update interval : 65.1 seconds
+Leap status     : Normal
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* 192.168.100.11               10   6    37     5    +74us[ +789us] +/-  257us
+192.168.100.42 exit=0

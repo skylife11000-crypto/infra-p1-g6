@@ -1,0 +1,50 @@
+LAPTOP-433NH1Q5 2026-12-15T11:50:38.5655643+08:00
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T11:50:39+08:00
+0
+active
+192.168.100.11 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T11:50:39+08:00
+0
+active
+192.168.100.21 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T11:50:39+08:00
+0
+active
+192.168.100.22 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web01.lab.local
+2026-12-15T11:50:40+08:00
+0
+active
+192.168.100.31 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web02.lab.local
+2026-12-15T11:50:40+08:00
+0
+active
+192.168.100.32 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T11:50:40+08:00
+0
+active
+192.168.100.41 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T11:50:41+08:00
+0
+active
+192.168.100.42 exit=0

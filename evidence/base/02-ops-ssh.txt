@@ -1,0 +1,211 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T11:48:56+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="192.168.100.0/24" service name="ntp" accept
+192.168.100.11 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T11:48:57+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+192.168.100.21 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T11:48:58+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+192.168.100.22 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web01.lab.local
+2026-12-15T11:48:59+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+192.168.100.31 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web02.lab.local
+2026-12-15T11:48:59+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+192.168.100.32 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T11:49:00+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+192.168.100.41 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T11:49:01+08:00
+openEuler release 24.03 (LTS-SP4)
+uid=1000(ops) gid=1000(ops) groups=1000(ops),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowusers ops
+permitrootlogin no
+Enforcing
+public
+  interfaces: ens33
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens33
+  sources: 
+  services: dhcpv6-client mdns ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+192.168.100.42 exit=0

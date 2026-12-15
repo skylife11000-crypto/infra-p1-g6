@@ -1,0 +1,84 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T11:49:04+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.11 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T11:49:04+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.21 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T11:49:05+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.22 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web01.lab.local
+2026-12-15T11:49:06+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.31 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web02.lab.local
+2026-12-15T11:49:06+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.32 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T11:49:07+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.41 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T11:49:08+08:00
+openEuler release 24.03 (LTS-SP4)
+TARGET         SOURCE   FSTYPE  OPTIONS
+/srv/openeuler /dev/sr0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8
+repo id                       repo name
+portal-local                  openEuler 24.03 LTS SP4 local DVD
+openEuler 24.03 LTS SP4 local DVD               3.4 MB/s | 3.5 kB     00:00    
+Metadata cache created.
+192.168.100.42 exit=0

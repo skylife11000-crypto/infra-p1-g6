@@ -1,0 +1,189 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T11:48:54+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.11/24 fe80::20c:29ff:fe51:b58c/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.11 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.11 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T11:48:54+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.21/24 fe80::20c:29ff:fed8:a058/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.21 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.21 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T11:48:55+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.22/24 fe80::20c:29ff:feb1:7ff1/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.22 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.22 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web01.lab.local
+2026-12-15T11:48:55+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.31/24 fe80::20c:29ff:fefd:5445/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.31 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.31 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-web02.lab.local
+2026-12-15T11:48:55+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.32/24 fe80::20c:29ff:febc:6976/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.32 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.32 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T11:48:56+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.41/24 fe80::20c:29ff:febe:baf8/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.41 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.41 exit=0
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T11:48:56+08:00
+openEuler release 24.03 (LTS-SP4)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.100.42/24 fe80::20c:29ff:feb3:2ae6/64 
+default via 192.168.100.1 dev ens33 proto static metric 100 
+192.168.100.0/24 dev ens33 proto kernel scope link src 192.168.100.42 metric 100 
+# BEGIN infra-p1
+192.168.100.11 portal-dns01.lab.local portal-dns01
+192.168.100.21 portal-lb01.lab.local portal-lb01
+192.168.100.22 portal-lb02.lab.local portal-lb02
+192.168.100.31 portal-web01.lab.local portal-web01
+192.168.100.32 portal-web02.lab.local portal-web02
+192.168.100.41 portal-db01.lab.local portal-db01
+192.168.100.42 portal-db02.lab.local portal-db02
+# END infra-p1
+reachable 192.168.100.1
+reachable 192.168.100.11
+reachable 192.168.100.21
+reachable 192.168.100.22
+reachable 192.168.100.31
+reachable 192.168.100.32
+reachable 192.168.100.41
+reachable 192.168.100.42
+192.168.100.42 exit=0

@@ -1,0 +1,14 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+
+# Temp & Local secrets
+*.tmp
+*.bak
+*.key
+!conf/**/README*.md
+.env
+passwords.txt
