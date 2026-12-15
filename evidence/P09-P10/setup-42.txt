@@ -1,0 +1,11 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T12:01:59+08:00
+success
+success
+success
+Created symlink /etc/systemd/system/multi-user.target.wants/mysqld.service → /usr/lib/systemd/system/mysqld.service.
+VERSION()	@@server_id	@@gtid_mode	@@log_bin
+8.0.46	42	ON	1
+Enforcing

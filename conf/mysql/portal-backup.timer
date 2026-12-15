@@ -1,0 +1,9 @@
+[Unit]
+Description=Run campus portal database backup each night
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

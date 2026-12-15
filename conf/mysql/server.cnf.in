@@ -1,0 +1,13 @@
+[mysqld]
+server-id=@SERVER_ID@
+bind-address=@ADDRESS@
+log_bin=portal-bin
+binlog_format=ROW
+gtid_mode=ON
+enforce_gtid_consistency=ON
+log_replica_updates=ON
+relay_log=portal-relay
+relay_log_recovery=ON
+binlog_expire_logs_seconds=604800
+skip_name_resolve=ON
+plugin-load-add=auth_socket.so

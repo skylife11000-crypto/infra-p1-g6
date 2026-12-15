@@ -1,0 +1,16 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T12:06:10+08:00
+Created symlink /etc/systemd/system/timers.target.wants/portal-backup.timer → /etc/systemd/system/portal-backup.timer.
+NEXT                        LEFT LAST PASSED UNIT                ACTIVATES
+Wed 2026-12-16 02:15:00 CST  14h -         - portal-backup.timer portal-backup.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+portal-db01.lab.local 2026-12-15T12:06:10+08:00
+Backup file: /var/backups/portal/portal-20261215-120610.sql
+26251eca67465653a5b4f154fb77e5cfd12c3961826522d40c8b8737bf6c011a  /var/backups/portal/portal-20261215-120610.sql
+Scratch table count after drop: 0
+Scratch database portal_recovery_20261215120610: before=3 restored=3 elapsed_ms=81
+3

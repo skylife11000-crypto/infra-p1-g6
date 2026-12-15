@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup campus portal MySQL database
+After=mysqld.service
+Requires=mysqld.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/portal-backup
+ProtectHome=yes
+PrivateTmp=yes
