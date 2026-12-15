@@ -1,0 +1,52 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:12:10+08:00
+normal=200 denied_ua=403
+This is ApacheBench, Version 2.3 <$Revision: 1903618 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking www.portal.edu.cn (be patient).....done
+
+
+Server Software:        nginx/1.24.0
+Server Hostname:        www.portal.edu.cn
+Server Port:            443
+SSL/TLS Protocol:       TLSv1.3,TLS_AES_256_GCM_SHA384,2048,256
+TLS Server Name:        www.portal.edu.cn
+
+Document Path:          /feedback
+Document Length:        Variable
+
+Concurrency Level:      25
+Time taken for tests:   0.082 seconds
+Complete requests:      70
+Failed requests:        0
+Non-2xx responses:      59
+Total transferred:      35681 bytes
+HTML transferred:       21235 bytes
+Requests per second:    857.15 [#/sec] (mean)
+Time per request:       29.166 [ms] (mean)
+Time per request:       1.167 [ms] (mean, across all concurrent requests)
+Transfer rate:          426.67 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        3   11   3.9     11      26
+Processing:     4   11   6.8      8      30
+Waiting:        1    9   7.2      6      29
+Total:         10   22   8.3     19      44
+
+Percentage of the requests served within a certain time (ms)
+  50%     19
+  66%     21
+  75%     24
+  80%     30
+  90%     35
+  95%     39
+  98%     42
+  99%     44
+ 100%     44 (longest request)
+      2 200
+     18 429

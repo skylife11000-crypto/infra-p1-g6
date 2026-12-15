@@ -1,0 +1,80 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T12:13:17+08:00
+Hostname www.portal.edu.cn does match certificate
+Certificate will not expire
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+serial=1001
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Jan 14 04:13:16 2027 GMT
+issuer=CN=Campus Portal Lab CA
+
+Authorized users only. All activities may be monitored and reported.
+2026-12-15T12:13:18+08:00
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb02.lab.local
+serial=1001
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Jan 14 04:13:16 2027 GMT
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:13:19+08:00
+Hostname www.portal.edu.cn does match certificate
+Certificate will not expire
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+serial=1001
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Jan 14 04:13:16 2027 GMT
+issuer=CN=Campus Portal Lab CA
+
+Authorized users only. All activities may be monitored and reported.
+2026-12-15T12:13:19+08:00
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb01.lab.local
+serial=1001
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Jan 14 04:13:16 2027 GMT
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T12:13:20+08:00
+Hostname www.portal.edu.cn does match certificate
+Certificate will not expire
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+serial=1002
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Mar 15 04:13:16 2027 GMT
+issuer=CN=Campus Portal Lab CA
+
+Authorized users only. All activities may be monitored and reported.
+2026-12-15T12:13:20+08:00
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb02.lab.local
+serial=1002
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Mar 15 04:13:16 2027 GMT
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:13:21+08:00
+Hostname www.portal.edu.cn does match certificate
+Certificate will not expire
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+serial=1002
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Mar 15 04:13:16 2027 GMT
+issuer=CN=Campus Portal Lab CA
+
+Authorized users only. All activities may be monitored and reported.
+2026-12-15T12:13:22+08:00
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb01.lab.local
+serial=1002
+notBefore=Dec 15 04:13:16 2026 GMT
+notAfter=Mar 15 04:13:16 2027 GMT

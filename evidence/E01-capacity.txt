@@ -1,0 +1,30 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:15:22+08:00
+VIP 100
+Complete requests:      1000
+Failed requests:        0
+Requests per second:    484.48 [#/sec] (mean)
+VIP 101
+Complete requests:      1000
+Failed requests:        0
+Requests per second:    585.87 [#/sec] (mean)
+batch_elapsed_ms=2076
+portal-lb01.lab.local
+2026-12-15T12:15:31+08:00
+ens33            UP             192.168.100.21/24 192.168.100.100/24 192.168.100.101/24 
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:15:31+08:00
+VIP 100
+Complete requests:      1000
+Failed requests:        0
+Requests per second:    447.46 [#/sec] (mean)
+VIP 101
+Complete requests:      1000
+Failed requests:        0
+Requests per second:    421.98 [#/sec] (mean)
+batch_elapsed_ms=2380
+Throughput retained=87.2% (same 2000 requests, 2 concurrent 100-client workloads)

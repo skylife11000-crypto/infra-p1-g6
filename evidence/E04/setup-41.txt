@@ -1,0 +1,9 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T12:14:31+08:00
+success
+success
+Created symlink /etc/systemd/system/multi-user.target.wants/node_exporter.service → /usr/lib/systemd/system/node_exporter.service.
+active
+Enforcing

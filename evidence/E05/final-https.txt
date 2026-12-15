@@ -1,0 +1,38 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:13:22+08:00
+HTTP/1.1 301 Moved Permanently
+Server: nginx/1.24.0
+Date: Tue, 15 Dec 2026 04:13:22 GMT
+Content-Type: text/html
+Content-Length: 169
+Connection: keep-alive
+Location: https://www.portal.edu.cn/assets/style.css?test=1
+
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Tue, 15 Dec 2026 04:13:22 GMT
+Content-Type: text/html; charset=UTF-8
+Connection: keep-alive
+X-Powered-By: PHP/8.3.31
+X-Portal-Node: portal-web02.lab.local
+X-Portal-DB: replica
+X-Portal-Edge: portal-lb01.lab.local
+
+subject=CN=www.portal.edu.cn
+X509v3 Subject Alternative Name: 
+    DNS:www.portal.edu.cn, DNS:dual.portal.edu.cn
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Tue, 15 Dec 2026 04:13:22 GMT
+Content-Type: text/css
+Content-Length: 531
+Last-Modified: Tue, 15 Dec 2026 04:10:39 GMT
+Connection: keep-alive
+ETag: "6b20bdbf-213"
+Expires: Tue, 15 Dec 2026 05:13:22 GMT
+Cache-Control: max-age=3600
+X-Portal-Edge: portal-lb01.lab.local
+Accept-Ranges: bytes
+

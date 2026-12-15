@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>校园门户监控</title>
+<body><main><h1>校园门户监控</h1>
+<h2>HTTPS 探测</h2>
+{{ range query "portal_https_up" }}<p>{{ .Value }}（1 为正常）</p>{{ end }}
+<h2>节点采集</h2><ul>
+{{ range query "up{job='nodes'}" }}<li>{{ .Labels.instance }}：{{ .Value }}</li>{{ end }}
+</ul>
+<h2>CPU 使用率</h2><ul>
+{{ range query "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode='idle'}[1m])))" }}<li>{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
+</ul>
+<h2>内存占用百分比</h2><ul>
+{{ range query "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)" }}<li>{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
+</ul>
+<h2>根文件系统占用百分比</h2><ul>
+{{ range query "100 * (1 - node_filesystem_avail_bytes{mountpoint='/'} / node_filesystem_size_bytes{mountpoint='/'})" }}<li>{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
+</ul></main></body></html>

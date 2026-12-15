@@ -1,0 +1,7 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T12:10:50+08:00
+rsyslogd: version 8.2312.0, config validation run (level 1), master config /etc/rsyslog.conf
+rsyslogd: End of config validation run. Bye.
+active

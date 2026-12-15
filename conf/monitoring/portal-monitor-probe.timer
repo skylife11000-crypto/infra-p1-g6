@@ -1,0 +1,10 @@
+[Unit]
+Description=Probe portal HTTPS every ten seconds
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=10s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

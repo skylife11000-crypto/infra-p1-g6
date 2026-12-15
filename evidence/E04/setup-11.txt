@@ -1,0 +1,16 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:14:23+08:00
+success
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+success
+Created symlink /etc/systemd/system/timers.target.wants/portal-monitor-probe.timer → /etc/systemd/system/portal-monitor-probe.timer.
+Created symlink /etc/systemd/system/multi-user.target.wants/prometheus.service → /usr/lib/systemd/system/prometheus.service.
+active
+success
+Created symlink /etc/systemd/system/multi-user.target.wants/node_exporter.service → /usr/lib/systemd/system/node_exporter.service.
+active
+Enforcing

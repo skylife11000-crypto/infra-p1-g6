@@ -1,0 +1,11 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:11:45+08:00
+/var/log/portal-remote/192.168.100.21/messages.log:Dec 15 12:10:46 portal-lb01 portal-evidence[3906]: PORTAL_E3_20261215121041_21
+/var/log/portal-remote/192.168.100.22/messages.log:Dec 15 12:10:47 portal-lb02 portal-evidence[3502]: PORTAL_E3_20261215121041_22
+/var/log/portal-remote/192.168.100.31/messages.log:Dec 15 12:10:48 portal-web01 portal-evidence[3406]: PORTAL_E3_20261215121041_31
+/var/log/portal-remote/192.168.100.32/messages.log:Dec 15 12:10:49 portal-web02 portal-evidence[3459]: PORTAL_E3_20261215121041_32
+/var/log/portal-remote/192.168.100.41/messages.log:Dec 15 12:10:50 portal-db01 portal-evidence[3678]: PORTAL_E3_20261215121041_41
+/var/log/portal-remote/192.168.100.42/messages.log:Dec 15 12:10:51 portal-db02 portal-evidence[4338]: PORTAL_E3_20261215121041_42
+Dec 15 12:10:45 portal-dns01.lab.local portal-evidence[6007]: PORTAL_E3_20261215121041_11

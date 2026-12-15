@@ -1,0 +1,19 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:11:23+08:00
+192.168.100.100
+192.168.100.101
+192.168.100.100
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb01.lab.local
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb02.lab.local
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:11:31+08:00
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb02.lab.local
+HTTP/1.1 200 OK
+X-Portal-Edge: portal-lb02.lab.local

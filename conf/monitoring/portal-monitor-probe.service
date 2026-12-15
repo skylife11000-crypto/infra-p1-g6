@@ -1,0 +1,9 @@
+[Unit]
+Description=Verify portal HTTPS from DNS01
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/portal-monitor-probe
+NoNewPrivileges=yes
+PrivateTmp=yes
