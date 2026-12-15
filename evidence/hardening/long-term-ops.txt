@@ -1,0 +1,49 @@
+=== E3 Centralized Logrotate (dns01) ===
+portal-dns01.lab.local
+2026-12-15T14:28:49+08:00
+Creating new state
+  Now: 2026-12-15 14:28
+  Last rotated at 2026-12-15 14:00
+  log does not need rotating (log has already been rotated)
+considering log /var/log/portal-remote/192.168.100.41/messages.log
+Creating new state
+  Now: 2026-12-15 14:28
+  Last rotated at 2026-12-15 14:00
+  log does not need rotating (log has already been rotated)
+considering log /var/log/portal-remote/192.168.100.42/messages.log
+Creating new state
+  Now: 2026-12-15 14:28
+  Last rotated at 2026-12-15 14:00
+  log does not need rotating (log has already been rotated)
+not running postrotate script, since no logs were rotated
+Authorized users only. All activities may be monitored and reported.
+
+=== DB Backup Timer LAST & Retention (db01) ===
+portal-db01.lab.local
+2026-12-15T14:28:50+08:00
+# /etc/systemd/system/portal-backup.service
+[Unit]
+Description=Backup campus portal MySQL database
+After=mysqld.service
+Requires=mysqld.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/portal-backup
+ProtectHome=yes
+PrivateTmp=yes
+NEXT                        LEFT LAST PASSED UNIT                ACTIVATES
+Wed 2026-12-16 02:15:00 CST  11h -         - portal-backup.timer portal-backup.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+Dec 15 12:06:10 portal-db01.lab.local systemd[1]: Starting Backup campus portal MySQL database...
+Dec 15 12:06:10 portal-db01.lab.local portal-backup[3554]: /var/backups/portal/portal-20261215-120610.sql
+Dec 15 12:06:10 portal-db01.lab.local systemd[1]: portal-backup.service: Deactivated successfully.
+Dec 15 12:06:10 portal-db01.lab.local systemd[1]: Finished Backup campus portal MySQL database.
+Dec 15 14:28:50 portal-db01.lab.local systemd[1]: Starting Backup campus portal MySQL database...
+Dec 15 14:28:50 portal-db01.lab.local portal-backup[4521]: /var/backups/portal/portal-20261215-142850.sql
+Dec 15 14:28:50 portal-db01.lab.local systemd[1]: portal-backup.service: Deactivated successfully.
+Dec 15 14:28:50 portal-db01.lab.local systemd[1]: Finished Backup campus portal MySQL database.
+Authorized users only. All activities may be monitored and reported.
+ls: cannot open directory '/var/backups/portal/': Permission denied

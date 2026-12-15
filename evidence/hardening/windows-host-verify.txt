@@ -1,0 +1,30 @@
+﻿HOST: LAPTOP-433NH1Q5  TIME: 2026-12-15 14:30:34 +08:00
+
+=== 1. DNS Primary (.11) & Secondary (.42) ===
+Name              IPAddress       TTL
+----              ---------       ---
+www.portal.edu.cn 192.168.100.100 300
+Name              IPAddress       TTL
+----              ---------       ---
+www.portal.edu.cn 192.168.100.100 300
+
+=== 2. Host Direct HTTP 301 -> HTTPS (--noproxy '*') ===
+HTTP/1.1 301 Moved Permanently
+Location: https://www.portal.edu.cn/
+
+=== 3. Host Direct HTTPS 200 VIP1 (.100) with lab-ca.crt ===
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+X-Portal-Node: portal-web01.lab.local
+X-Portal-DB: replica
+X-Portal-Edge: portal-lb01.lab.local
+
+=== 4. Host Direct HTTPS 200 VIP2 (.101) with lab-ca.crt ===
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+X-Portal-Node: portal-web01.lab.local
+X-Portal-DB: replica
+X-Portal-Edge: portal-lb02.lab.local
+
+=== 5. Host Direct Prometheus Console (9090 GET) ===
+Prometheus_HTTP_Code=200
