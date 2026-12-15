@@ -1,11 +1,11 @@
-# infra-p1-g6 — 校园门户网站高可用集群部署
+# infra-p1 — 校园门户网站高可用集群部署
 
 本仓库为《openEuler 企业级应用实践课程设计》**选题一（校园门户网站高可用集群部署）**的工程配置、自动化脚本与文档交付仓库（覆盖全部必做项 `P1–P14` 及全部加分项 `E1–E5`）。
 
 ## 目录结构
 
 ```text
-infra-p1-g6/
+infra-p1/
 ├── conf/           # 各节点服务配置文件（BIND / Nginx / Keepalived / PHP-FPM / MySQL / rsyslog / Prometheus）
 ├── scripts/        # 基线初始化、分步部署、巡检、备份恢复与核验脚本
 ├── docs/           # 01–08 通用交付文档及专项交付物（Markdown 源文档）
