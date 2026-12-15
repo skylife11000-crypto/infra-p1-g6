@@ -1,0 +1,25 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T14:31:09+08:00
+NEXT                        LEFT LAST PASSED UNIT                ACTIVATES
+Wed 2026-12-16 02:15:00 CST  11h -         - portal-backup.timer portal-backup.service
+
+1 timers listed.
+Dec 15 14:28:50 portal-db01.lab.local systemd[1]: Starting Backup campus portal MySQL database...
+Dec 15 14:28:50 portal-db01.lab.local portal-backup[4521]: /var/backups/portal/portal-20261215-142850.sql
+Dec 15 14:28:50 portal-db01.lab.local systemd[1]: portal-backup.service: Deactivated successfully.
+Dec 15 14:28:50 portal-db01.lab.local systemd[1]: Finished Backup campus portal MySQL database.
+Dec 15 14:31:10 portal-db01.lab.local systemd[1]: Starting Backup campus portal MySQL database...
+Dec 15 14:31:10 portal-db01.lab.local portal-backup[4806]: /var/backups/portal/portal-20261215-143110.sql
+Dec 15 14:31:10 portal-db01.lab.local systemd[1]: portal-backup.service: Deactivated successfully.
+Dec 15 14:31:10 portal-db01.lab.local systemd[1]: Finished Backup campus portal MySQL database.
+portal-db01.lab.local 2026-12-15T14:31:10+08:00
+Backup file: /var/backups/portal/portal-20261215-143110.sql
+portal-20261215-143110.sql: OK
+Scratch table count after drop: 0
+Scratch database portal_recovery_20261215143110: before=3 restored=3 elapsed_ms=90
+3
+active
+enabled
+2026-12-15T14:31:10+08:00

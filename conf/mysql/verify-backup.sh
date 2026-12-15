@@ -10,7 +10,12 @@ mysql_local() {
 snapshot="$(find /var/backups/portal -maxdepth 1 -type f -name 'portal-*.sql' -print | sort | tail -n 1)"
 test -s "$snapshot"
 printf 'Backup file: %s\n' "$snapshot"
-sha256sum "$snapshot"
+if [[ -r "$snapshot.sha256" ]]; then
+    (cd -- "$(dirname -- "$snapshot")" && sha256sum --check -- "$(basename -- "$snapshot.sha256")")
+else
+    printf 'Historical backup without a stored checksum. Current SHA-256 follows.\n'
+    sha256sum "$snapshot"
+fi
 scratch="portal_recovery_$(date +%Y%m%d%H%M%S)"
 printf 'CREATE DATABASE `%s`;\n' "$scratch" | mysql_local
 cleanup() { printf 'DROP DATABASE IF EXISTS `%s`;\n' "$scratch" | mysql_local; }

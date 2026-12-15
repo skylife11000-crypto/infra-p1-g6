@@ -1,0 +1,27 @@
+RPM manifest verified: 18
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T14:32:29+08:00
+DNS 192.168.100.11 www: 192.168.100.100
+DNS 192.168.100.42 www: 192.168.100.100
+HTTP/1.1 200 OK
+X-Portal-Node: portal-web02.lab.local
+X-Portal-DB: replica
+X-Portal-Edge: portal-lb01.lab.local
+Prometheus targets up: 7
+
+Authorized users only. All activities may be monitored and reported.
+portal-db01.lab.local
+2026-12-15T14:32:29+08:00
+active
+enabled
+NEXT                        LEFT LAST PASSED UNIT                ACTIVATES
+Wed 2026-12-16 02:15:00 CST  11h -         - portal-backup.timer portal-backup.service
+
+1 timers listed.
+portal-20261215-143110.sql.sha256
+portal-20261215-143110.sql
+portal-20261215-142850.sql
+portal-20261215-120610.sql
+Read-only handoff checks passed. P13 independent replay evidence is still required.
