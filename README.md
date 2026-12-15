@@ -32,4 +32,4 @@ infra-p1/
 
 - 门户域名 `www.portal.edu.cn`，主 VIP `192.168.100.100`。双活入口 `dual.portal.edu.cn`。Windows 宿主机可用 `curl.exe --noproxy "*" --resolve www.portal.edu.cn:443:192.168.100.100 --cacert evidence/E05/lab-ca.crt https://www.portal.edu.cn/` 验证；浏览器演示可使用本组公开 CA。来宾继续使用隔离网段。
 - Prometheus 看板为 `http://192.168.100.11:9090/consoles/portal.html`，仅在实验网络开放。
-- 顺序与独立复现参考 `docs/部署复现顺序.md`，验收口径和原始证据见 `docs/00-双AI核验台账.md`。任务书与阶段性 Word、PPT 归档以工作区的 `deliverables/` 为准。
+- 顺序与独立复现参考 `docs/部署复现顺序.md`，验收口径和原始证据见 `docs/00-项目验收自检清单.md`。任务书与阶段性 Word、PPT 归档以工作区的 `deliverables/` 为准。
