@@ -1,0 +1,79 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-dns01.lab.local
+2026-12-15T12:16:01+08:00
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Tue, 15 Dec 2026 04:16:01 GMT
+Content-Type: text/css
+Content-Length: 531
+Last-Modified: Tue, 15 Dec 2026 04:10:39 GMT
+Connection: keep-alive
+ETag: "6b20bdbf-213"
+Expires: Tue, 15 Dec 2026 05:16:01 GMT
+Cache-Control: max-age=3600
+X-Portal-Edge: portal-lb01.lab.local
+Accept-Ranges: bytes
+
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Tue, 15 Dec 2026 04:16:01 GMT
+Content-Type: text/css
+Content-Length: 531
+Last-Modified: Tue, 15 Dec 2026 04:10:22 GMT
+Connection: keep-alive
+ETag: "6b20bdae-213"
+Expires: Tue, 15 Dec 2026 05:16:01 GMT
+Cache-Control: max-age=3600
+Accept-Ranges: bytes
+
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Tue, 15 Dec 2026 04:16:01 GMT
+Content-Type: text/html; charset=UTF-8
+Connection: keep-alive
+X-Powered-By: PHP/8.3.31
+X-Portal-Node: portal-web01.lab.local
+X-Portal-DB: replica
+X-Portal-Edge: portal-lb01.lab.local
+
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:16:01+08:00
+ens33            UP             192.168.100.21/24 192.168.100.100/24 
+192.168.100.11 upstream=- [15/Dec/2026:12:16:01 +0800] "HEAD /assets/style.css?ev=portal-check-20261215121601 HTTP/1.1" 200 request_time=0.000
+192.168.100.11 upstream=192.168.100.31:8080 [15/Dec/2026:12:16:01 +0800] "HEAD /?ev=portal-check-20261215121601 HTTP/1.1" 200 request_time=0.007
+   2635 upstream=192.168.100.31:8080
+   2580 upstream=192.168.100.32:8080
+      2 upstream=192.168.100.32:8080,
+ls: cannot access '/var/log/nginx/portal-access.log*': No such file or directory
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:16:25+08:00
+ens33            UP             192.168.100.21/24 192.168.100.100/24 
+    daily
+    rotate 10
+    postrotate
+portal-access.log.1.gz 12267 bytes
+portal-access.log 339 bytes
+active
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T12:16:26+08:00
+ens33            UP             192.168.100.22/24 192.168.100.101/24 
+    daily
+    rotate 10
+    postrotate
+portal-access.log 0 bytes
+portal-access.log.1.gz 2891 bytes
+active
+
+Authorized users only. All activities may be monitored and reported.
+portal-db02.lab.local
+2026-12-15T12:16:26+08:00
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 0

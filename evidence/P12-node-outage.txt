@@ -1,0 +1,11 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:11:27+08:00
+ens33            UP             192.168.100.21/24 192.168.100.100/24 
+VMware confirmed LB01 powered off at 2026-12-15T12:11:31.0015841+08:00
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T12:11:31+08:00
+ens33            UP             192.168.100.22/24 192.168.100.101/24 192.168.100.100/24 

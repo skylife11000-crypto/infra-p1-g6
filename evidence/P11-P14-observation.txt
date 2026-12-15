@@ -1,0 +1,26 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:09:32+08:00
+ens33            UP             192.168.100.21/24 192.168.100.100/24 
+192.168.100.11 upstream=192.168.100.32:8080 [15/Dec/2026:12:09:15 +0800] "GET / HTTP/1.1" 200 request_time=0.005
+192.168.100.11 upstream=192.168.100.31:8080 [15/Dec/2026:12:09:15 +0800] "GET / HTTP/1.1" 200 request_time=0.006
+192.168.100.11 upstream=192.168.100.32:8080 [15/Dec/2026:12:09:16 +0800] "GET / HTTP/1.1" 200 request_time=0.005
+192.168.100.11 upstream=192.168.100.31:8080 [15/Dec/2026:12:09:16 +0800] "GET / HTTP/1.1" 200 request_time=0.008
+reading config file nginx
+rotating pattern: /var/log/nginx/*log  after 1 days (10 rotations)
+considering log /var/log/nginx/error.log
+considering log /var/log/nginx/portal-access.log
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb02.lab.local
+2026-12-15T12:09:32+08:00
+ens33            UP             192.168.100.22/24 
+192.168.100.11 upstream=192.168.100.31:8080 [15/Dec/2026:12:09:26 +0800] "GET / HTTP/1.1" 200 request_time=0.009
+192.168.100.11 upstream=192.168.100.32:8080 [15/Dec/2026:12:09:26 +0800] "GET / HTTP/1.1" 200 request_time=0.005
+192.168.100.11 upstream=192.168.100.31:8080 [15/Dec/2026:12:09:26 +0800] "GET / HTTP/1.1" 200 request_time=0.006
+192.168.100.11 upstream=192.168.100.32:8080 [15/Dec/2026:12:09:27 +0800] "GET / HTTP/1.1" 200 request_time=0.007
+reading config file nginx
+rotating pattern: /var/log/nginx/*log  after 1 days (10 rotations)
+considering log /var/log/nginx/error.log
+considering log /var/log/nginx/portal-access.log

@@ -1,0 +1,15 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:14:47+08:00
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Successful dynamic requests through healthy web01: 10
+        server 192.168.100.32:8081 max_fails=1 fail_timeout=10s;
+2026/12/15 12:14:49 [error] 2320#0: *139 connect() failed (113: No route to host) while connecting to upstream, client: 192.168.100.21, server: www.portal.edu.cn, request: "HEAD / HTTP/1.1", upstream: "http://192.168.100.32:8081/", host: "www.portal.edu.cn"
+2026/12/15 12:14:49 [warn] 2320#0: *139 upstream server temporarily disabled while connecting to upstream, client: 192.168.100.21, server: www.portal.edu.cn, request: "HEAD / HTTP/1.1", upstream: "http://192.168.100.32:8081/", host: "www.portal.edu.cn"
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Configuration restored. Total injected interval including verification: 2270 ms
+        server 192.168.100.32:8080 max_fails=1 fail_timeout=10s;
+2026-12-15T12:14:49+08:00
