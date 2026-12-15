@@ -1,0 +1,15 @@
+
+Authorized users only. All activities may be monitored and reported.
+File context for /srv/portal(/.*)? already defined, modifying instead
+success
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.0/24' port port='80' protocol='tcp' accept
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.0/24' port port='443' protocol='tcp' accept
+success
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.22/32' protocol value='vrrp' accept
+success
+success
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+active
+active
+Enforcing

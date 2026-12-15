@@ -1,0 +1,16 @@
+
+Authorized users only. All activities may be monitored and reported.
+File context for /srv/portal(/.*)? already defined, modifying instead
+File context for /etc/portal(/.*)? already defined, modifying instead
+success
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.11/32' port port='8080' protocol='tcp' accept
+success
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.21/32' port port='8080' protocol='tcp' accept
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.22/32' port port='8080' protocol='tcp' accept
+success
+[15-Dec-2026 12:10:25] NOTICE: configuration file /etc/php-fpm.conf test is successful
+success
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+active
+Enforcing

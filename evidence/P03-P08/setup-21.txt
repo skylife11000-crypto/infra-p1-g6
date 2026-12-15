@@ -1,0 +1,20 @@
+
+Authorized users only. All activities may be monitored and reported.
+portal-lb01.lab.local
+2026-12-15T12:05:15+08:00
+File context for /srv/portal(/.*)? already defined, modifying instead
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.0/24' port port='80' protocol='tcp' accept
+success
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.0/24' port port='443' protocol='tcp' accept
+success
+Warning: ALREADY_ENABLED: rule family='ipv4' source address='192.168.100.22/32' protocol value='vrrp' accept
+success
+success
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: [warn] 4096 worker_connections exceed open file resource limit: 1024
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service → /usr/lib/systemd/system/nginx.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/keepalived.service → /usr/lib/systemd/system/keepalived.service.
+active
+active
+Enforcing
