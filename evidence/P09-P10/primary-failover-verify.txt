@@ -1,60 +1,65 @@
 === 1. Commit test transaction on primary db01 (rc=0) ===
 portal-db01.lab.local
-2026-12-15T20:45:43+08:00
+2026-12-16T02:52:55+08:00
 id	message	created_at
-2	FAILOVER-VERIFY-20261215	2026-12-15 20:45:44
-
-
-Authorized users only. All activities may be monitored and reported.
+5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
 
 === 2. Verify replica db02 sync (delay=0) before primary stop (rc=0) ===
 portal-db02.lab.local
-2026-12-15T20:45:45+08:00
+2026-12-16T02:52:44+08:00
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 1
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-49
+id	message	created_at
+5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
+
+=== 3. Stop mysqld on primary db01 (simulate primary failure) (rc=0) ===
+portal-db01.lab.local
+2026-12-16T02:52:56+08:00
+inactive
+
+=== 4. Verify data intact on db02 while db01 is DOWN, promote db02, and verify read/write (rc=0) ===
+portal-db02.lab.local
+2026-12-16T02:52:53+08:00
+total_notices
+3
+id	message	created_at
+5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
+Variable_name	Value
+read_only	OFF
+super_read_only	OFF
+id	message	created_at
+5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
+6	PROMOTED-WRITE-20261216	2026-12-16 02:52:54
+
+=== 5. Restore primary db01 and clean test row (rc=0) ===
+portal-db01.lab.local
+2026-12-16T02:53:05+08:00
+active
+
+=== 6. Restore replica db02 read_only, start replica, and verify IO=Yes, SQL=Yes, Delay=0 (rc=0) ===
+portal-db02.lab.local
+2026-12-16T02:52:55+08:00
+Variable_name	Value
+read_only	ON
+super_read_only	ON
            Replica_IO_Running: Yes
           Replica_SQL_Running: Yes
         Seconds_Behind_Source: 0
     Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
-            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-45
-id	message	created_at
-2	FAILOVER-VERIFY-20261215	2026-12-15 20:45:44
+            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-50,
 
-
-Authorized users only. All activities may be monitored and reported.
-
-=== 3. Stop mysqld on primary db01 (simulate primary failure) (rc=0) ===
+=== 7. Post-recovery live replication check (db01 write -> db02 read) (rc=0) ===
 portal-db01.lab.local
-2026-12-15T20:45:45+08:00
-inactive
+2026-12-16T02:53:07+08:00
 
-
-Authorized users only. All activities may be monitored and reported.
-
-=== 4. Verify last committed row intact on db02 while db01 is DOWN (rc=0) ===
+=== 8. Verify post-recovery row synced to db02 with delay=0 and clean up (rc=0) ===
 portal-db02.lab.local
-2026-12-15T20:45:57+08:00
-total_notices
-3
+2026-12-16T02:52:56+08:00
 id	message	created_at
-2	FAILOVER-VERIFY-20261215	2026-12-15 20:45:44
-
-
-Authorized users only. All activities may be monitored and reported.
-
-=== 5. Restore primary db01 and clean test row (rc=0) ===
-portal-db01.lab.local
-2026-12-15T20:45:57+08:00
-active
-
-
-Authorized users only. All activities may be monitored and reported.
-
-=== 6. Post-recovery check on replica db02 (IO=Yes, SQL=Yes, Delay=0) (rc=0) ===
-portal-db02.lab.local
-2026-12-15T20:46:02+08:00
-           Replica_IO_Running: Connecting
+6	POST-RECOVERY-SYNC-20261216	2026-12-16 02:53:07
+           Replica_IO_Running: Yes
           Replica_SQL_Running: Yes
-        Seconds_Behind_Source: NULL
-    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
-
-
-Authorized users only. All activities may be monitored and reported.
+        Seconds_Behind_Source: 0
