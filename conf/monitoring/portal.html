@@ -1,17 +1,258 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><title>校园门户监控</title>
-<body><main><h1>校园门户监控</h1>
-<h2>HTTPS 探测</h2>
-{{ range query "portal_https_up" }}<p>{{ .Value }}（1 为正常）</p>{{ end }}
-<h2>节点采集</h2><ul>
-{{ range query "up{job='nodes'}" }}<li>{{ .Labels.instance }}：{{ .Value }}</li>{{ end }}
-</ul>
-<h2>CPU 使用率</h2><ul>
-{{ range query "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode='idle'}[1m])))" }}<li>{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
-</ul>
-<h2>内存占用百分比</h2><ul>
-{{ range query "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)" }}<li>{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
-</ul>
-<h2>根文件系统占用百分比</h2><ul>
-{{ range query "100 * (1 - node_filesystem_avail_bytes{mountpoint='/'} / node_filesystem_size_bytes{mountpoint='/'})" }}<li>{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
-</ul></main></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园门户监控</title>
+<script>
+try {
+  if (localStorage.getItem('portal-monitor-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+} catch {}
+</script>
+<style>
+:root { color-scheme: light; --page: #eef3f7; --surface: #fff; --ink: #163047; --muted: #4c6173; --line: #d9e4ec; --accent: #00675d; --good-bg: #e2f4ee; --bad: #a42438; --bad-bg: #fce9ed; --warn: #815300; --warn-bg: #fff0ce; font: 16px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+:root[data-theme="dark"] { color-scheme: dark; --page: #101c27; --surface: #182b39; --ink: #edf4f7; --muted: #b8c9d4; --line: #364c5d; --accent: #91e2ce; --good-bg: #173b35; --bad: #ffb5bf; --bad-bg: #522b38; --warn: #ffdb96; --warn-bg: #493a23; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+.banner { background: linear-gradient(115deg, #102941, #114851); color: #f5fcff; }
+.wrap { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.banner .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-block: 28px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.2; }
+h2 { font-size: 1.15rem; }
+.banner p { margin-top: 7px; color: #d4e7ef; }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button { font: inherit; font-size: .88rem; min-height: 42px; padding: 7px 12px; border: 1px solid #87aeb9; border-radius: 8px; background: #ffffff0d; color: #fff; cursor: pointer; }
+button:hover { background: #ffffff20; }
+button:disabled { opacity: .65; cursor: wait; }
+:focus-visible { outline: 3px solid #1c91da; outline-offset: 3px; }
+main.wrap { padding-block: 22px 32px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card, .panel, #metric-source { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 6px 22px #132c400c; }
+.card { min-width: 0; padding: 17px 20px; }
+.card h2 { font-size: .95rem; color: var(--muted); }
+.value { display: block; margin-top: 5px; font-weight: 750; font-size: clamp(1.25rem, 3vw, 1.8rem); }
+.subtext, .update, #metric-source { color: var(--muted); font-size: .87rem; }
+.update { min-height: 1.7rem; margin: 13px 2px 7px; overflow-wrap: anywhere; }
+.update[data-error="true"] { color: var(--bad); }
+.panel > h2 { margin: 16px 18px 4px; }
+.scroll-note { margin: 0 18px 11px; }
+.table-area { overflow: auto; border-radius: 0 0 14px 14px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 735px; }
+thead { background: var(--page); }
+th, td { text-align: left; padding: 9px 14px; border-top: 1px solid var(--line); }
+thead th { font-size: .86rem; color: var(--muted); }
+thead th:first-child { width: 24%; }
+thead th:nth-child(2) { width: 16%; }
+tbody th { font-size: .9rem; }
+tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: .77rem; }
+.status { display: inline-block; border-radius: 7px; font-weight: 700; padding: .16rem .48rem; font-size: .82rem; white-space: nowrap; }
+.good { color: var(--accent); } .status.good { background: var(--good-bg); }
+.bad { color: var(--bad); } .status.bad { background: var(--bad-bg); }
+.warn { color: var(--warn); } .status.warn { background: var(--warn-bg); }
+.muted { color: var(--muted); } .status.muted { background: var(--page); }
+.reading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.track { height: 6px; width: 55%; border-radius: 8px; background: var(--line); overflow: hidden; }
+.track span { display: block; height: 100%; background: var(--accent); }
+.track .warn { background: var(--warn); }
+.track .bad { background: var(--bad); }
+#metric-source { margin-top: 12px; padding: 12px 16px; overflow-wrap: anywhere; }
+summary { cursor: pointer; }
+#metric-source h2 { margin-top: 9px; font-size: .9rem; }
+#metric-source ul { margin-block: 4px 0; }
+@media (max-width: 660px) { .wrap { width: calc(100% - 28px); } .cards { grid-template-columns: 1fr; gap: 8px; } .card { padding: 12px 14px; } }
+</style>
+</head>
+<body>
+<header class="banner"><div class="wrap">
+<div><h1>校园门户监控</h1><p>HTTPS 探测与七节点运行状态</p></div>
+<div class="controls" id="controls" hidden><button id="refresh" type="button">立即刷新</button><button id="pause" type="button">暂停自动刷新</button><button id="theme" type="button">深色模式</button></div>
+</div></header>
+<main class="wrap">
+<div id="dashboard" hidden>
+<div class="cards">
+<section class="card"><h2>HTTPS 探测</h2><strong class="value" id="https"></strong><p class="subtext" id="probe-time"></p></section>
+<section class="card"><h2>在线节点</h2><strong class="value" id="online"></strong><p class="subtext" id="node-summary"></p></section>
+<section class="card"><h2>最高资源占用</h2><strong class="value" id="peak"></strong><p class="subtext" id="peak-detail"></p></section>
+</div>
+<p class="update" id="update" role="status"></p>
+<section class="panel" aria-labelledby="node-heading"><h2 id="node-heading">节点明细</h2>
+<p class="subtext scroll-note" id="table-note">CPU 为近 1 分钟平均值，磁盘为根文件系统。窄屏可横向滚动。</p>
+<div class="table-area" tabindex="0" role="region" aria-labelledby="node-heading" aria-describedby="table-note"><table>
+<thead><tr><th scope="col">节点</th><th scope="col">采集状态</th><th scope="col">CPU</th><th scope="col">内存</th><th scope="col">磁盘</th></tr></thead><tbody id="nodes"></tbody>
+</table></div></section>
+</div>
+<details id="metric-source" open><summary>Prometheus 原始采样</summary>
+<h2>HTTPS 探测（1 正常，0 失败）</h2><ul>
+{{ range query "portal_https_up{instance='192.168.100.11:9100'}" }}<li data-metric="https" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Value }}</li>{{ end }}
+{{ range query "time() - portal_https_probe_timestamp_seconds{instance='192.168.100.11:9100'}" }}<li data-metric="probeAge" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">距最近一次探测 {{ printf "%.0f" .Value }} 秒</li>{{ end }}
+</ul><h2>节点采集（1 在线，0 离线）</h2><ul>
+{{ range query "up{job='nodes'}" }}<li data-metric="up" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ .Value }}</li>{{ end }}
+{{ range query "time() - timestamp(up{job='nodes'})" }}<li data-metric="age" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：距最近一次采集 {{ printf "%.0f" .Value }} 秒</li>{{ end }}
+</ul><h2>CPU</h2><ul>
+{{ range query "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode='idle'}[1m])))" }}<li data-metric="cpu" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
+</ul><h2>内存</h2><ul>
+{{ range query "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)" }}<li data-metric="memory" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
+</ul><h2>根文件系统</h2><ul>
+{{ range query "100 * (1 - node_filesystem_avail_bytes{mountpoint='/'} / node_filesystem_size_bytes{mountpoint='/'})" }}<li data-metric="disk" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
+</ul></details>
+</main>
+<script>
+'use strict';
+
+const inventory = [
+  ['11', 'DNS 及监控', 'dns01'], ['21', '负载均衡', 'lb01'], ['22', '负载均衡', 'lb02'],
+  ['31', 'Web', 'web01'], ['32', 'Web', 'web02'], ['41', '数据库', 'db01'], ['42', '数据库', 'db02']
+];
+const resources = [['cpu', 'CPU'], ['memory', '内存'], ['disk', '磁盘']];
+const labels = { up: '在线', down: '离线', missing: '无数据', stale: '数据过期' };
+const colors = { up: 'good', down: 'bad', missing: 'muted', stale: 'warn' };
+const refreshButton = document.querySelector('#refresh');
+const pauseButton = document.querySelector('#pause');
+const themeButton = document.querySelector('#theme');
+const source = document.querySelector('#metric-source');
+const update = document.querySelector('#update');
+let paused = false;
+let refreshing = false;
+let lastUpdated = 0;
+let refreshFailed = false;
+
+function render(raw) {
+  const metrics = new Map();
+  for (const sample of raw.querySelectorAll('[data-metric][data-instance][data-value]')) {
+    const value = Number(sample.dataset.value);
+    if (Number.isFinite(value)) metrics.set(sample.dataset.metric + '/' + sample.dataset.instance, value);
+  }
+  const probe = metrics.get('https/192.168.100.11:9100');
+  const probeAge = metrics.get('probeAge/192.168.100.11:9100');
+  const probeState = probeAge > 35 ? 'stale' :
+    probeAge === undefined || probeAge < -5 ? 'missing' :
+    probe === 1 ? 'up' : probe === 0 ? 'down' : 'missing';
+  const https = document.querySelector('#https');
+  https.textContent = ({ up: '正常', down: '探测失败', stale: '数据过期', missing: '无数据' })[probeState];
+  https.className = 'value ' + colors[probeState];
+  document.querySelector('#probe-time').textContent = probeAge !== undefined && probeAge >= -5
+    ? '采样距响应 ' + Math.max(0, Math.round(probeAge)) + ' 秒' : '暂无有效探测时间';
+
+  const rows = document.createDocumentFragment();
+  const totals = { up: 0, down: 0, missing: 0, stale: 0 };
+  let peak = null;
+  for (const [host, role, name] of inventory) {
+    const instance = '192.168.100.' + host + ':9100';
+    const up = metrics.get('up/' + instance);
+    const age = metrics.get('age/' + instance);
+    const state = age > 20 ? 'stale' : age === undefined ? 'missing' :
+      up === 1 ? 'up' : up === 0 ? 'down' : 'missing';
+    totals[state] += 1;
+
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = name + ' · ' + role;
+    const address = document.createElement('small');
+    address.textContent = instance;
+    heading.append(address);
+    row.append(heading);
+
+    const badge = document.createElement('span');
+    badge.className = 'status ' + colors[state];
+    badge.textContent = labels[state];
+    row.insertCell().append(badge);
+
+    for (const [key, label] of resources) {
+      const cell = row.insertCell();
+      const value = metrics.get(key + '/' + instance);
+      if (state !== 'up' || value === undefined || value < 0 || value > 100) {
+        cell.textContent = '—';
+        cell.className = 'muted';
+        continue;
+      }
+      const reading = document.createElement('span');
+      reading.className = 'reading';
+      reading.textContent = value.toFixed(1) + '%';
+      const track = document.createElement('span');
+      track.className = 'track';
+      track.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('span');
+      fill.className = value >= 90 ? 'bad' : value >= 80 ? 'warn' : '';
+      fill.style.width = value + '%';
+      track.append(fill);
+      reading.append(track);
+      cell.append(reading);
+      if (!peak || value > peak.value) peak = { value, label, name };
+    }
+    rows.append(row);
+  }
+  document.querySelector('#nodes').replaceChildren(rows);
+  document.querySelector('#online').textContent = totals.up + ' / ' + inventory.length;
+  document.querySelector('#node-summary').textContent =
+    '离线 ' + totals.down + ' · 无数据 ' + totals.missing + ' · 过期 ' + totals.stale;
+  document.querySelector('#peak').textContent = peak ? peak.value.toFixed(1) + '%' : '—';
+  document.querySelector('#peak-detail').textContent = peak ? peak.name + ' · ' + peak.label : '暂无有效资源采样';
+}
+
+function showUpdate() {
+  const time = new Date(lastUpdated).toLocaleTimeString('zh-CN', { hour12: false });
+  update.textContent = (refreshFailed ? '刷新失败，当前为上次采样。' : '') +
+    '页面最近更新 ' + time + (paused ? ' · 已暂停' : ' · 每 15 秒自动刷新');
+  update.dataset.error = String(refreshFailed);
+}
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  refreshButton.disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(location.href, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(String(response.status));
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const raw = doc.querySelector('#metric-source');
+    if (!raw) throw new Error('缺少采样数据区');
+    render(raw);
+    source.replaceChildren(...raw.children);
+    lastUpdated = Date.now();
+    refreshFailed = false;
+  } catch {
+    refreshFailed = true;
+  } finally {
+    clearTimeout(timeout);
+    refreshing = false;
+    refreshButton.disabled = false;
+    showUpdate();
+  }
+}
+
+refreshButton.addEventListener('click', refresh);
+pauseButton.addEventListener('click', () => {
+  paused = !paused;
+  pauseButton.textContent = paused ? '恢复自动刷新' : '暂停自动刷新';
+  showUpdate();
+  if (!paused && !document.hidden) refresh();
+});
+function updateThemeButton() {
+  themeButton.textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式';
+}
+updateThemeButton();
+themeButton.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  updateThemeButton();
+  try {
+    localStorage.setItem('portal-monitor-theme', document.documentElement.dataset.theme);
+  } catch {}
+});
+render(source);
+source.open = false;
+lastUpdated = Date.now();
+showUpdate();
+document.querySelector('#dashboard').hidden = false;
+document.querySelector('#controls').hidden = false;
+setInterval(() => { if (!paused && !document.hidden) refresh(); }, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (!paused && !document.hidden && Date.now() - lastUpdated >= 15000) refresh();
+});
+</script>
+</body>
+</html>

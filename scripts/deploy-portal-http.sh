@@ -7,6 +7,10 @@ zone="$(firewall-cmd --get-zone-of-interface=ens33)"
 if [[ "$zone" == 'no zone' || -z "$zone" ]]; then zone="$(firewall-cmd --get-default-zone)"; fi
 install -d -m 0755 /srv/portal/public/assets
 install -m 0644 "$bundle/site/style.css" /srv/portal/public/assets/style.css
+install -d -m 0755 /srv/portal/public/assets/ui
+install -m 0644 "$bundle/site/ui/style.css" "$bundle/site/ui/portal.js" /srv/portal/public/assets/ui/
+install -d -m 0755 /srv/portal/public/portal-errors
+install -m 0644 "$bundle/site/errors/"*.html /srv/portal/public/portal-errors/
 semanage fcontext -a -t httpd_sys_content_t '/srv/portal(/.*)?' 2>/dev/null ||
     semanage fcontext -m -t httpd_sys_content_t '/srv/portal(/.*)?'
 
