@@ -1,8 +1,8 @@
-﻿LAPTOP-433NH1Q5 2026-12-15 13:43:05 +08:00
-portal-dns01  snapshots=[snap-base-20261215, snap-final-20261215]  verified
-portal-lb01  snapshots=[snap-base-20261215, snap-final-20261215]  verified
-portal-lb02  snapshots=[snap-base-20261215, snap-final-20261215]  verified
-portal-web01  snapshots=[snap-base-20261215, snap-final-20261215]  verified
-portal-web02  snapshots=[snap-base-20261215, snap-final-20261215]  verified
-portal-db01  snapshots=[snap-base-20261215, snap-final-20261215]  verified
-portal-db02  snapshots=[snap-base-20261215, snap-final-20261215]  verified
+LAPTOP-433NH1Q5 2026-12-18 10:29:19 +08:00
+portal-dns01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+portal-lb01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+portal-lb02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+portal-web01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+portal-web02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+portal-db01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+portal-db02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified

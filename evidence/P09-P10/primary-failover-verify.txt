@@ -1,47 +1,59 @@
-=== 1. Commit test transaction on primary db01 (rc=0) ===
+=== 0. Verify clock alignment on db01/db02 against dns01 chrony [observer=portal-dns01 2026-12-18T10:31:15+08:00] (rc=0) ===
 portal-db01.lab.local
-2026-12-16T02:52:55+08:00
-id	message	created_at
-5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
+2026-12-18T10:31:16+08:00
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+System time     : 0.000000061 seconds fast of NTP time
 
-=== 2. Verify replica db02 sync (delay=0) before primary stop (rc=0) ===
+=== 0b. Verify clock alignment on db02 against dns01 chrony [observer=portal-dns01 2026-12-18T10:31:16+08:00] (rc=0) ===
 portal-db02.lab.local
-2026-12-16T02:52:44+08:00
+2026-12-18T10:31:16+08:00
+Reference ID    : C0A8640B (portal-dns01.lab.local)
+System time     : 0.000000045 seconds fast of NTP time
+
+=== 1. Commit test transaction on primary db01 [observer=portal-dns01 2026-12-18T10:31:16+08:00] (rc=0) ===
+portal-db01.lab.local
+2026-12-18T10:31:17+08:00
+id	message	created_at
+9	FAILOVER-VERIFY-20261218	2026-12-18 10:31:17
+
+=== 2. Verify replica db02 sync (IO=Yes, SQL=Yes, Delay=0) before primary stop [observer=portal-dns01 2026-12-18T10:31:19+08:00] (rc=0) ===
+portal-db02.lab.local
+2026-12-18T10:31:19+08:00
            Replica_IO_Running: Yes
           Replica_SQL_Running: Yes
-        Seconds_Behind_Source: 1
+        Seconds_Behind_Source: 0
     Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
-            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-49
+            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-57,
 id	message	created_at
-5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
+9	FAILOVER-VERIFY-20261218	2026-12-18 10:31:17
 
-=== 3. Stop mysqld on primary db01 (simulate primary failure) (rc=0) ===
+=== 3. Stop mysqld on primary db01 (simulate primary failure) [observer=portal-dns01 2026-12-18T10:31:20+08:00] (rc=0) ===
 portal-db01.lab.local
-2026-12-16T02:52:56+08:00
+2026-12-18T10:31:21+08:00
 inactive
 
-=== 4. Verify data intact on db02 while db01 is DOWN, promote db02, and verify read/write (rc=0) ===
+=== 4. Verify data intact on db02 while db01 is DOWN, promote db02, and verify read/write [observer=portal-dns01 2026-12-18T10:31:31+08:00] (rc=0) ===
 portal-db02.lab.local
-2026-12-16T02:52:53+08:00
+2026-12-18T10:31:31+08:00
 total_notices
 3
 id	message	created_at
-5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
+9	FAILOVER-VERIFY-20261218	2026-12-18 10:31:17
 Variable_name	Value
 read_only	OFF
 super_read_only	OFF
 id	message	created_at
-5	FAILOVER-VERIFY-20261216	2026-12-16 02:52:55
-6	PROMOTED-WRITE-20261216	2026-12-16 02:52:54
+9	FAILOVER-VERIFY-20261218	2026-12-18 10:31:17
+10	PROMOTED-WRITE-20261218	2026-12-18 10:31:31
 
-=== 5. Restore primary db01 and clean test row (rc=0) ===
+=== 5. Restore primary db01 and clean test row [observer=portal-dns01 2026-12-18T10:31:33+08:00] (rc=0) ===
 portal-db01.lab.local
-2026-12-16T02:53:05+08:00
+2026-12-18T10:31:33+08:00
 active
 
-=== 6. Restore replica db02 read_only, start replica, and verify IO=Yes, SQL=Yes, Delay=0 (rc=0) ===
+=== 6. Restore replica db02 read_only, start replica, and verify IO=Yes, SQL=Yes, Delay=0 [observer=portal-dns01 2026-12-18T10:31:35+08:00] (rc=0) ===
 portal-db02.lab.local
-2026-12-16T02:52:55+08:00
+2026-12-18T10:31:36+08:00
 Variable_name	Value
 read_only	ON
 super_read_only	ON
@@ -49,17 +61,17 @@ super_read_only	ON
           Replica_SQL_Running: Yes
         Seconds_Behind_Source: 0
     Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
-            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-50,
+            Executed_Gtid_Set: 46fb706b-f83c-11f1-bb8d-000c29bebaf8:1-58,
 
-=== 7. Post-recovery live replication check (db01 write -> db02 read) (rc=0) ===
+=== 7. Post-recovery live replication check (db01 write -> db02 read) [observer=portal-dns01 2026-12-18T10:31:37+08:00] (rc=0) ===
 portal-db01.lab.local
-2026-12-16T02:53:07+08:00
+2026-12-18T10:31:37+08:00
 
-=== 8. Verify post-recovery row synced to db02 with delay=0 and clean up (rc=0) ===
+=== 8. Verify post-recovery row synced to db02 with delay=0 [observer=portal-dns01 2026-12-18T10:31:40+08:00] (rc=0) ===
 portal-db02.lab.local
-2026-12-16T02:52:56+08:00
+2026-12-18T10:31:40+08:00
 id	message	created_at
-6	POST-RECOVERY-SYNC-20261216	2026-12-16 02:53:07
+10	POST-RECOVERY-SYNC-20261218	2026-12-18 10:31:37
            Replica_IO_Running: Yes
           Replica_SQL_Running: Yes
         Seconds_Behind_Source: 0
