@@ -1,17 +1,10 @@
 'use strict';
 
-const noticeTools = document.querySelector('#notice-tools');
-const notices = Array.from(document.querySelectorAll('#notice-list .notice'));
-const search = document.querySelector('#notice-search');
-const pills = Array.from(document.querySelectorAll('#notice-tools .pill'));
 const theme = document.querySelector('#portal-theme');
-let activeCategory = '';
-
 function updateThemeButton() {
     if (!theme) return;
     theme.textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式';
 }
-
 if (theme) {
     updateThemeButton();
     theme.hidden = false;
@@ -25,12 +18,14 @@ if (theme) {
     });
 }
 
-// Live Beijing clock ticking from server epoch
+// Live Beijing clock
 const clockEl = document.querySelector('#live-clock');
 if (clockEl && clockEl.dataset.epoch) {
     let epochMs = Number(clockEl.dataset.epoch) * 1000;
+    const isFull = clockEl.textContent.includes('-');
     const fmt = new Intl.DateTimeFormat('zh-CN', {
         timeZone: 'Asia/Shanghai',
+        ...(isFull ? {year: 'numeric', month: '2-digit', day: '2-digit'} : {}),
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -39,26 +34,22 @@ if (clockEl && clockEl.dataset.epoch) {
     if (Number.isFinite(epochMs)) {
         setInterval(() => {
             epochMs += 1000;
-            clockEl.textContent = fmt.format(new Date(epochMs));
+            clockEl.textContent = fmt.format(new Date(epochMs)).replace(/\//g, '-');
         }, 1000);
     }
 }
 
-const receipt = document.querySelector('#feedback .success');
+const receipt = document.querySelector('.receipt-banner');
 if (receipt) {
     receipt.focus({preventScroll: true});
-    receipt.scrollIntoView({block: 'nearest'});
 }
 
-function setCategory(cat) {
-    activeCategory = cat;
-    for (const pill of pills) {
-        const match = (pill.dataset.filter || '') === cat;
-        pill.classList.toggle('is-active', match);
-        pill.setAttribute('aria-pressed', String(match));
-    }
-    filterNotices();
-}
+// Notices page filtering
+const noticeTools = document.querySelector('#notice-tools');
+const notices = Array.from(document.querySelectorAll('#notice-list .notice'));
+const search = document.querySelector('#notice-search');
+const pills = Array.from(document.querySelectorAll('#notice-tools .pill'));
+let activeCategory = noticeTools ? (noticeTools.dataset.initCat || '') : '';
 
 function filterNotices() {
     const term = search ? search.value.trim().toLowerCase() : '';
@@ -71,38 +62,28 @@ function filterNotices() {
     }
     const countEl = document.querySelector('#notice-count');
     const emptyEl = document.querySelector('#notice-empty');
-    if (countEl) countEl.textContent = `${visible} 条`;
+    if (countEl) countEl.textContent = `${visible} 条公告`;
     if (emptyEl) emptyEl.hidden = visible > 0;
 }
 
 if (notices.length && noticeTools) {
     noticeTools.hidden = false;
     for (const pill of pills) {
-        pill.addEventListener('click', () => setCategory(pill.dataset.filter || ''));
+        pill.addEventListener('click', () => {
+            activeCategory = pill.dataset.filter || '';
+            for (const p of pills) {
+                const on = (p.dataset.filter || '') === activeCategory;
+                p.classList.toggle('is-active', on);
+                p.setAttribute('aria-pressed', String(on));
+            }
+            filterNotices();
+        });
     }
     if (search) search.addEventListener('input', filterNotices);
+    if (activeCategory) filterNotices();
 }
 
-// Quick service card actions
-for (const el of document.querySelectorAll('[data-quick-category]')) {
-    el.addEventListener('click', () => {
-        setCategory(el.dataset.quickCategory || '');
-    });
-}
-for (const el of document.querySelectorAll('[data-quick-report]')) {
-    el.addEventListener('click', () => {
-        const targetVal = el.dataset.quickReport;
-        const radio = document.querySelector(`input[name="category"][value="${targetVal}"]`);
-        if (radio) {
-            radio.checked = true;
-            radio.dispatchEvent(new Event('change', {bubbles: true}));
-        }
-        const msg = document.querySelector('#message');
-        if (msg) setTimeout(() => msg.focus(), 200);
-    });
-}
-
-// Feedback UTF-8 byte counter (including category prefix)
+// Feedback page UTF-8 byte counter (including category prefix)
 if (typeof TextEncoder === 'function') {
     const message = document.querySelector('#message');
     const count = document.querySelector('#message-count');
@@ -136,15 +117,14 @@ if (typeof TextEncoder === 'function') {
     }
 }
 
-// Collapsible 6-request live round-robin probe tool
-const probePanel = document.querySelector('#probe-panel');
+// Help & Status page 6-request live probe tool
 const runProbeBtn = document.querySelector('#run-probe');
 const probeStatus = document.querySelector('#probe-status');
 const probeWrap = document.querySelector('#probe-table-wrap');
 const probeBody = document.querySelector('#probe-body');
 
-if (probePanel && runProbeBtn && typeof fetch === 'function') {
-    probePanel.hidden = false;
+if (runProbeBtn && typeof fetch === 'function') {
+    runProbeBtn.hidden = false;
     runProbeBtn.addEventListener('click', async () => {
         runProbeBtn.disabled = true;
         probeBody.replaceChildren();
@@ -160,15 +140,14 @@ if (probePanel && runProbeBtn && typeof fetch === 'function') {
                 const res = await fetch('/', {method: 'HEAD', cache: 'no-store', signal: controller.signal});
                 const ms = Math.round(performance.now() - started);
                 if (res.ok) okCount += 1;
-                const cols = [
+                for (const val of [
                     String(i),
                     String(res.status),
                     res.headers.get('X-Portal-Edge') || '—',
                     res.headers.get('X-Portal-Node') || '—',
                     res.headers.get('X-Portal-DB') || '—',
                     `${ms} ms`,
-                ];
-                for (const val of cols) {
+                ]) {
                     const td = document.createElement('td');
                     td.textContent = val;
                     tr.append(td);
@@ -185,7 +164,7 @@ if (probePanel && runProbeBtn && typeof fetch === 'function') {
             }
             probeBody.append(tr);
         }
-        probeStatus.textContent = `探测完成：${okCount} / 6 次成功（仅用于页面直观观测；正式 P6 请按指导书跑 20 次脚本）。`;
+        probeStatus.textContent = `探测完成：${okCount} / 6 次成功（仅作页面直观观测；正式 P6 验收请执行 20 次脚本）。`;
         runProbeBtn.disabled = false;
     });
 }

@@ -15,30 +15,30 @@ Document Path:          /
 Document Length:        Variable
 
 Concurrency Level:      200
-Time taken for tests:   1.816 seconds
+Time taken for tests:   1.770 seconds
 Complete requests:      2000
 Failed requests:        0
-Total transferred:      25276000 bytes
-HTML transferred:       24752000 bytes
-Requests per second:    1101.14 [#/sec] (mean)
-Time per request:       181.630 [ms] (mean)
-Time per request:       0.908 [ms] (mean, across all concurrent requests)
-Transfer rate:          13590.03 [Kbytes/sec] received
+Total transferred:      12624000 bytes
+HTML transferred:       12100000 bytes
+Requests per second:    1129.80 [#/sec] (mean)
+Time per request:       177.022 [ms] (mean)
+Time per request:       0.885 [ms] (mean, across all concurrent requests)
+Transfer rate:          6964.16 [Kbytes/sec] received
 
 Connection Times (ms)
               min  mean[+/-sd] median   max
-Connect:        2  103  47.7    118     390
-Processing:     8   66  95.1     21     585
-Waiting:        6   63  95.2     16     578
-Total:         61  169  83.4    157     668
+Connect:        3  118  38.9    134     315
+Processing:     7   49  96.2     14     793
+Waiting:        6   48  96.0     14     792
+Total:         24  168  93.5    155     866
 
 Percentage of the requests served within a certain time (ms)
-  50%    157
-  66%    162
-  75%    165
+  50%    155
+  66%    160
+  75%    166
   80%    170
-  90%    210
-  95%    294
-  98%    466
-  99%    659
- 100%    668 (longest request)
+  90%    231
+  95%    291
+  98%    514
+  99%    671
+ 100%    866 (longest request)
