@@ -1,8 +1,8 @@
-LAPTOP-433NH1Q5 2026-12-18 10:29:19 +08:00
-portal-dns01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
-portal-lb01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
-portal-lb02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
-portal-web01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
-portal-web02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
-portal-db01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
-portal-db02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216]  verified
+LAPTOP-433NH1Q5 2026-12-22 10:47:01 +08:00
+portal-dns01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+portal-lb01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+portal-lb02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+portal-web01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+portal-web02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+portal-db01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+portal-db02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
