@@ -16,9 +16,28 @@ function escape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function makeReceiptToken(string $secret, int $ts): string
+{
+    return $ts . '.' . hash_hmac('sha256', 'portal-receipt|' . $ts, $secret);
+}
+
+function verifyReceiptToken(?string $token, string $secret, int $ttl = 60): bool
+{
+    if (!is_string($token) || !preg_match('/^(\d{10})\.([0-9a-f]{64})$/', $token, $m)) {
+        return false;
+    }
+    $ts = (int) $m[1];
+    $now = time();
+    if ($ts > $now + 5 || ($now - $ts) > $ttl) {
+        return false;
+    }
+    return hash_equals(makeReceiptToken($secret, $ts), $token);
+}
+
 $node = gethostname() ?: 'unknown';
 header("X-Portal-Node: $node");
 $config = parse_ini_file('/etc/portal/database.ini');
+$receiptSecret = (string) ($config['password'] ?? '');
 $feedbackCategories = [
     '' => '',
     'network' => '网络故障',
@@ -26,7 +45,17 @@ $feedbackCategories = [
     'campus' => '校园生活',
     'other' => '其他建议',
 ];
-$sent = ($_GET['sent'] ?? null) === '1';
+$sent = ($_GET['sent'] ?? null) === '1'
+    && verifyReceiptToken($_COOKIE['portal_receipt'] ?? null, $receiptSecret);
+if ($sent) {
+    setcookie('portal_receipt', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
 $rawPage = $_GET['page'] ?? 'home';
 $page = is_string($rawPage) && in_array($rawPage, ['home', 'notices', 'feedback', 'help'], true) ? $rawPage : 'home';
 $rawCat = $_GET['cat'] ?? '';
@@ -55,6 +84,13 @@ try {
         $db = connectDb($config, $config['primary']);
         $stmt = $db->prepare('INSERT INTO feedback(message) VALUES (?)');
         $stmt->execute([$storedMessage]);
+        setcookie('portal_receipt', makeReceiptToken($receiptSecret, time()), [
+            'expires' => time() + 60,
+            'path' => '/',
+            'secure' => true,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
         header('Location: /?sent=1', true, 303);
         exit;
     }

@@ -599,6 +599,8 @@ let refreshing = false;
 let latencyHistory = [];
 let prevSnap = null;
 let events = [];
+let lastSuccessClock = nowClock();
+let refreshFailed = false;
 
 try {
   const saved = sessionStorage.getItem('portal-fault-events');
@@ -675,176 +677,438 @@ function parseMetrics(raw) {
   return m;
 }
 
+function unitState(m, host, unit) {
+  const inst = '192.168.100.' + host + ':9100';
+  if (m.get('up/' + inst) !== 1) return undefined;
+  return m.get('unit/' + inst + '/' + unit);
+}
+
+function evaluateState(m) {
+  // 1. Probe freshness & completeness FIRST
+  const probeAge = m.get('probeAge');
+  const httpsRaw = m.get('https');
+  const probeMissing = (probeAge === undefined || httpsRaw === undefined);
+  const probeStale = (!probeMissing && (probeAge > 25 || probeAge < -5));
+  const probeValid = (!probeMissing && !probeStale);
+
+  // 2. Node scrape availability & 3-factor time sync
+  let onlineCount = 0;
+  const scrapeMissingNodes = [];
+  const timeIssues = [];
+  const nodeRows = [];
+  for (const [host, role, name] of inventory) {
+    const inst = '192.168.100.' + host + ':9100';
+    const upVal = m.get('up/' + inst);
+    const up = upVal === 1;
+    if (up) onlineCount += 1;
+    else scrapeMissingNodes.push(name);
+
+    const chUnit = up ? m.get('unit/' + inst + '/chronyd.service') : undefined;
+    const timex = up ? m.get('timex/' + inst) : undefined;
+    const offset = up ? m.get('offset/' + inst) : undefined;
+
+    let timeState = 'muted';
+    let timeText = '采集缺失';
+    if (up) {
+      if (chUnit === 0) {
+        timeState = 'bad';
+        timeText = 'chronyd 离线';
+        timeIssues.push(name + '(chronyd 离线)');
+      } else if (timex === 0) {
+        timeState = 'warn';
+        timeText = '运行中·未同步' + (offset !== undefined ? ' (' + Math.round(offset) + 'ms)' : '');
+        timeIssues.push(name + '(服务运行但内核未同步' + (offset !== undefined ? '，偏差 ' + Math.round(offset) + 'ms' : '') + ')');
+      } else if (offset !== undefined && offset > 1000) {
+        timeState = 'warn';
+        timeText = '偏差超限 (' + Math.round(offset) + 'ms)';
+        timeIssues.push(name + '(时间偏差 ' + Math.round(offset) + 'ms)');
+      } else if ((chUnit === 1 || chUnit === undefined) && timex === 1) {
+        timeState = 'good';
+        timeText = '已同步' + (offset !== undefined ? ' (' + offset.toFixed(1) + 'ms)' : '');
+      } else {
+        timeState = 'warn';
+        timeText = '时间指标缺失';
+        timeIssues.push(name + '(时间指标缺失)');
+      }
+    }
+    nodeRows.push({
+      host, role, name, inst, up,
+      timeState, timeText,
+      cpu: up ? m.get('cpu/' + inst) : undefined,
+      mem: up ? m.get('mem/' + inst) : undefined,
+      disk: up ? m.get('disk/' + inst) : undefined,
+    });
+  }
+
+  // 3. Raw probe & systemd states (never conflate HTTP failure with process stop)
+  const httpsUp = probeValid ? (httpsRaw === 1) : undefined;
+  const latency = probeValid ? m.get('latency') : undefined;
+
+  const v100 = !probeValid ? 'unknown' : m.get('vip_100_lb01') === 1 ? 'lb01' : m.get('vip_100_lb02') === 1 ? 'lb02' : 'none';
+  const v101 = !probeValid ? 'unknown' : m.get('vip_101_lb02') === 1 ? 'lb02' : m.get('vip_101_lb01') === 1 ? 'lb01' : 'none';
+  const lb1Http = probeValid ? m.get('lb_lb01') : undefined;
+  const lb2Http = probeValid ? m.get('lb_lb02') : undefined;
+  const lb1Ka = unitState(m, '21', 'keepalived.service');
+  const lb2Ka = unitState(m, '22', 'keepalived.service');
+  const lb1Ngx = unitState(m, '21', 'nginx.service');
+  const lb2Ngx = unitState(m, '22', 'nginx.service');
+
+  const w1Health = probeValid ? m.get('web_web01') : undefined;
+  const w2Health = probeValid ? m.get('web_web02') : undefined;
+  const w1Ngx = unitState(m, '31', 'nginx.service');
+  const w2Ngx = unitState(m, '32', 'nginx.service');
+  const wOk = probeValid ? m.get('webOk') : undefined;
+  const w1Pct = (probeValid && wOk > 0) ? Math.round(m.get('share_web01') ?? 0) : undefined;
+  const w2Pct = (probeValid && wOk > 0) ? Math.round(m.get('share_web02') ?? 0) : undefined;
+
+  const dns1Probe = probeValid ? m.get('dns_dns01') : undefined;
+  const dns2Probe = probeValid ? m.get('dns_db02') : undefined;
+  const dns1Svc = unitState(m, '11', 'named.service');
+  const dns2Svc = unitState(m, '42', 'named.service');
+
+  const db1Svc = unitState(m, '41', 'mysqld.service');
+  const db2Svc = unitState(m, '42', 'mysqld.service');
+  const dbRoute = !probeValid ? 'stale'
+    : m.get('route_replica') === 1 ? 'replica'
+    : m.get('route_primary') === 1 ? 'primary'
+    : 'unknown';
+
+  // 4. Single-source-of-truth diagnosis (pair-aware, zero mutual contradictions)
+  const issues = [];
+  let severity = 'good';
+  const raise = (lvl, msg) => {
+    issues.push(msg);
+    if (lvl === 'bad' || (lvl === 'warn' && severity === 'good')) severity = lvl;
+  };
+
+  if (probeMissing) {
+    raise('bad', '业务探针指标缺失，无法判定入口、分流与路由状态');
+  } else if (probeStale) {
+    raise('warn', '业务探针数据已过期（' + Math.round(probeAge) + ' 秒前），已停止推断故障接管');
+  }
+
+  if (scrapeMissingNodes.length) {
+    raise('warn', '节点采集缺失：' + scrapeMissingNodes.join('、') + '（仅展示可用业务探针）');
+  }
+
+  if (probeValid) {
+    if (!httpsUp) raise('bad', '主入口 HTTPS 探测失败');
+
+    // DNS pair-aware
+    if (dns1Probe === 0 && dns2Probe === 0) {
+      raise('bad', '主备 DNS 解析均失败（dns01 与 db02 均无正确响应）');
+    } else if (dns1Probe === 0 && dns2Probe === 1) {
+      raise('warn', '主 DNS (dns01) ' + (dns1Svc === 0 ? 'named 停服' : '解析失败') + '，备 DNS (db02) 可用');
+    } else if (dns1Probe === 1 && dns2Probe === 0) {
+      raise('warn', '备用 DNS (db02) ' + (dns2Svc === 0 ? 'named 停服' : '解析异常'));
+    } else if (dns1Svc === 0 || dns2Svc === 0) {
+      raise('warn', 'DNS 进程状态异常：' + (dns1Svc === 0 ? 'dns01 ' : '') + (dns2Svc === 0 ? 'db02' : ''));
+    }
+
+    // LB & VIP pair-aware
+    if (v100 === 'none' && v101 === 'none') {
+      raise('bad', '双 VIP（.100 / .101）均无响应，入口不可达');
+    } else {
+      if (v100 === 'none') raise('bad', '主入口 VIP .100 无响应');
+      else if (v100 === 'lb02') raise('warn', 'VIP .100 已漂移至 LB02 接管');
+      if (v101 === 'none') raise('warn', '双活 VIP .101 无响应');
+      else if (v101 === 'lb01') raise('warn', 'VIP .101 已漂移至 LB01 接管');
+    }
+    if (lb1Ka === 0 && lb2Ka === 0) raise('bad', '双 LB keepalived 均已停止');
+    else if (lb1Ka === 0) raise('warn', 'lb01 keepalived 停服');
+    else if (lb2Ka === 0) raise('warn', 'lb02 keepalived 停服');
+
+    if (lb1Ngx === 0 && lb2Ngx === 0) raise('bad', '双 LB nginx 进程均已停止');
+    else if (lb1Ngx === 0) raise('warn', 'lb01 nginx 停服');
+    else if (lb2Ngx === 0) raise('warn', 'lb02 nginx 停服');
+    else if (lb1Http === 0 && lb2Http === 0 && httpsUp === false) {
+      // Upstream may be down; don't blame nginx stop when nginx.service is active
+    } else if (lb1Http === 0 && lb1Ngx !== 0) {
+      raise('warn', 'lb01 入口 HTTPS 探测失败（nginx 进程仍在线）');
+    } else if (lb2Http === 0 && lb2Ngx !== 0) {
+      raise('warn', 'lb02 入口 HTTPS 探测失败（nginx 进程仍在线）');
+    }
+
+    // Web pair-aware + 6-request success check
+    if (w1Health === 0 && w2Health === 0) {
+      raise('bad', '双 Web（web01 与 web02）均不可达，无可用后端');
+    } else if (wOk === 0 || wOk === undefined) {
+      raise('bad', '动态请求 0/6 成功，Web 分流不可判定');
+    } else if (w1Health === 0 && w2Health === 1) {
+      raise('warn', 'web01 ' + (w1Ngx === 0 ? 'nginx 停服' : '不可达') + '，web02 单机承接（' + wOk + '/6 成功）');
+    } else if (w2Health === 0 && w1Health === 1) {
+      raise('warn', 'web02 ' + (w2Ngx === 0 ? 'nginx 停服' : '不可达') + '，web01 单机承接（' + wOk + '/6 成功）');
+    } else if (wOk < 6) {
+      raise('warn', 'Web 动态探测部分失败（' + wOk + '/6 成功，占比 W1 ' + w1Pct + '% / W2 ' + w2Pct + '%）');
+    }
+  }
+
+  // DB pair-aware (independent systemd + probe route)
+  if (db1Svc === 0 && db2Svc === 0) {
+    raise('bad', '主从数据库（db01 与 db02）mysqld 均已停止，读写均不可用');
+  } else if (db1Svc === 0 && db2Svc === 1) {
+    const readHint = (probeValid && httpsUp && dbRoute === 'replica')
+      ? '，从库 db02 当前提供公告只读'
+      : '，读路由状态：' + (dbRoute === 'unknown' ? '未知' : dbRoute === 'stale' ? '探针过期' : dbRoute);
+    raise('warn', '主库 db01 mysqld 停服，写入不可用' + readHint);
+  } else if (db1Svc === 1 && db2Svc === 0) {
+    const readHint = (probeValid && dbRoute === 'primary')
+      ? '，公告读已回退主库 db01'
+      : '，当前读路由无法确认';
+    raise('warn', '从库 db02 mysqld 停服' + readHint);
+  } else if (db1Svc === 1 && db2Svc === 1 && probeValid) {
+    if (dbRoute === 'primary') {
+      raise('warn', '两台 mysqld 运行中但读路由为 primary，请核查从库连接与复制');
+    } else if (dbRoute === 'unknown') {
+      raise('warn', '两台 mysqld 在线，但未采集到 X-Portal-DB 读路由响应头');
+    }
+  }
+
+  if (timeIssues.length) {
+    raise('warn', '时间同步异常：' + timeIssues.join('、'));
+  }
+
+  return {
+    probeAge, probeMissing, probeStale, probeValid,
+    onlineCount, scrapeMissingNodes, timeIssues, nodeRows,
+    httpsUp, latency,
+    v100, v101, lb1Http, lb2Http, lb1Ka, lb2Ka, lb1Ngx, lb2Ngx,
+    w1Health, w2Health, w1Ngx, w2Ngx, wOk, w1Pct, w2Pct,
+    dns1Probe, dns2Probe, dns1Svc, dns2Svc,
+    db1Svc, db2Svc, dbRoute,
+    issues, severity,
+  };
+}
+
 function render(raw) {
   const m = parseMetrics(raw);
+  const d = evaluateState(m);
 
-  // 1. HTTPS & Latency Gauge
-  const httpsUp = m.get('https') === 1;
-  const probeAge = m.get('probeAge');
-  const latency = m.get('latency') ?? 0;
-  const httpsState = !httpsUp ? 'bad' : (probeAge > 25 ? 'warn' : 'good');
+  // 1. Card: HTTPS & Latency
+  const httpsState = !d.probeValid ? (d.probeMissing ? 'bad' : 'warn') : (d.httpsUp ? 'good' : 'bad');
   document.querySelector('#card-https').dataset.state = httpsState;
   const hb = document.querySelector('#https-badge');
   hb.className = 'badge ' + httpsState;
-  hb.textContent = httpsUp ? (probeAge > 25 ? '采样偏旧' : '200 正常') : '探测失败';
+  hb.textContent = d.probeMissing ? '无数据' : d.probeStale ? '数据过期' : d.httpsUp ? '200 正常' : '探测失败';
   const rHttps = document.querySelector('#ring-https');
-  rHttps.style.strokeDashoffset = httpsUp ? '0' : String(CIRC);
+  rHttps.style.strokeDashoffset = (d.probeValid && d.httpsUp) ? '0' : String(CIRC);
   rHttps.style.stroke = httpsState === 'good' ? '#10b981' : httpsState === 'warn' ? '#f59e0b' : '#e11d48';
-  document.querySelector('#ring-https-txt').textContent = httpsUp ? '100%' : '0%';
-  document.querySelector('#https-ms').textContent = httpsUp ? latency.toFixed(1) + ' ms' : '不可达';
-  document.querySelector('#probe-age').textContent = probeAge !== undefined ? '距最近探测 ' + Math.max(0, Math.round(probeAge)) + ' 秒' : '等待探针';
-  if (httpsUp) updateSparkline(latency);
+  document.querySelector('#ring-https-txt').textContent = !d.probeValid ? '—' : d.httpsUp ? '100%' : '0%';
+  document.querySelector('#https-ms').textContent = !d.probeValid ? '采样失效' : d.httpsUp ? (d.latency ?? 0).toFixed(1) + ' ms' : '不可达';
+  document.querySelector('#probe-age').textContent = d.probeMissing
+    ? '缺少探针指标'
+    : '距最近探测 ' + Math.max(0, Math.round(d.probeAge)) + ' 秒' + (d.probeStale ? '（已过期）' : '');
+  if (d.probeValid && d.httpsUp && d.latency !== undefined) updateSparkline(d.latency);
 
-  // 2. VIP Ownership & LB Health
-  const v100 = m.get('vip_100_lb01') === 1 ? 'lb01' : m.get('vip_100_lb02') === 1 ? 'lb02' : 'none';
-  const v101 = m.get('vip_101_lb02') === 1 ? 'lb02' : m.get('vip_101_lb01') === 1 ? 'lb01' : 'none';
-  const lb01Up = m.get('lb_lb01') === 1;
-  const lb02Up = m.get('lb_lb02') === 1;
-  const lb01Ka = m.get('unit/192.168.100.21:9100/keepalived.service');
-  const lb02Ka = m.get('unit/192.168.100.22:9100/keepalived.service');
-  const vipDrifted = (v100 === 'lb02' || v101 === 'lb01');
-  const vipState = (v100 === 'none') ? 'bad' : (vipDrifted || !lb01Up || !lb02Up || lb01Ka === 0 || lb02Ka === 0) ? 'warn' : 'good';
+  // 2. Card: VIP Ownership
+  const vipDrifted = d.probeValid && (d.v100 === 'lb02' || d.v101 === 'lb01');
+  const vipState = !d.probeValid ? 'warn'
+    : (d.v100 === 'none') ? 'bad'
+    : (vipDrifted || d.v101 === 'none' || d.lb1Ka === 0 || d.lb2Ka === 0 || d.lb1Ngx === 0 || d.lb2Ngx === 0) ? 'warn'
+    : 'good';
   document.querySelector('#card-vip').dataset.state = vipState;
   const vb = document.querySelector('#vip-badge');
   vb.className = 'badge ' + vipState;
-  vb.textContent = v100 === 'none' ? 'VIP 不可达' : vipDrifted ? 'VIP 已漂移接管' : '双活归属正常';
+  vb.textContent = !d.probeValid ? '探针过期'
+    : (d.v100 === 'none' && d.v101 === 'none') ? '双 VIP 不可达'
+    : d.v100 === 'none' ? '主 VIP 不可达'
+    : vipDrifted ? 'VIP 已漂移接管'
+    : (d.lb1Ka === 0 || d.lb2Ka === 0 || d.lb1Ngx === 0 || d.lb2Ngx === 0) ? '入口进程异常'
+    : '双活归属正常';
   const o100 = document.querySelector('#vip100-owner');
-  o100.className = 'badge ' + (v100 === 'lb01' ? 'good' : v100 === 'lb02' ? 'warn' : 'bad');
-  o100.textContent = v100 === 'lb01' ? 'LB01 (主)' : v100 === 'lb02' ? 'LB02 (已漂移)' : '无响应';
+  o100.className = 'badge ' + (!d.probeValid ? 'muted' : d.v100 === 'lb01' ? 'good' : d.v100 === 'lb02' ? 'warn' : 'bad');
+  o100.textContent = !d.probeValid ? '未知' : d.v100 === 'lb01' ? 'LB01 (主)' : d.v100 === 'lb02' ? 'LB02 (已漂移)' : '无响应';
   const o101 = document.querySelector('#vip101-owner');
-  o101.className = 'badge ' + (v101 === 'lb02' ? 'good' : v101 === 'lb01' ? 'warn' : 'bad');
-  o101.textContent = v101 === 'lb02' ? 'LB02 (主)' : v101 === 'lb01' ? 'LB01 (已漂移)' : '无响应';
-  document.querySelector('#vip-desc').textContent = vipDrifted
-    ? '主备自动接管生效，门户持续在线'
+  o101.className = 'badge ' + (!d.probeValid ? 'muted' : d.v101 === 'lb02' ? 'good' : d.v101 === 'lb01' ? 'warn' : 'bad');
+  o101.textContent = !d.probeValid ? '未知' : d.v101 === 'lb02' ? 'LB02 (主)' : d.v101 === 'lb01' ? 'LB01 (已漂移)' : '无响应';
+  document.querySelector('#vip-desc').textContent = !d.probeValid
+    ? '探针数据过期，已停止推断 VIP 接管'
+    : (d.v100 === 'none' && d.v101 === 'none') ? '入口双 VIP 均无响应'
+    : vipDrifted ? '主备接管已生效（归属以实测为准）'
     : 'LB01 持 .100 · LB02 持 .101';
 
-  // 3. Web Traffic Split Donut Gauge
-  const w1Up = m.get('web_web01') === 1;
-  const w2Up = m.get('web_web02') === 1;
-  const w1Pct = Math.round(m.get('share_web01') ?? 0);
-  const w2Pct = Math.round(m.get('share_web02') ?? 0);
-  const wOk = Math.round(m.get('webOk') ?? 0);
-  const webState = (!w1Up && !w2Up) ? 'bad' : (!w1Up || !w2Up) ? 'warn' : 'good';
+  // 3. Card: Web Traffic Share (strictly bound to wOk & healthz)
+  const webState = !d.probeValid ? 'warn'
+    : ((d.w1Health === 0 && d.w2Health === 0) || !d.wOk) ? 'bad'
+    : (d.w1Health === 0 || d.w2Health === 0 || d.wOk < 6) ? 'warn'
+    : 'good';
   document.querySelector('#card-web').dataset.state = webState;
   const wokb = document.querySelector('#web-ok-badge');
-  wokb.className = 'badge ' + (wOk === 6 ? 'good' : wOk > 0 ? 'warn' : 'bad');
-  wokb.textContent = wOk + '/6 ' + (wOk === 6 ? '无 502' : '有失败');
+  wokb.className = 'badge ' + (!d.probeValid ? 'muted' : d.wOk === 6 ? 'good' : d.wOk > 0 ? 'warn' : 'bad');
+  wokb.textContent = !d.probeValid ? '探针过期' : d.wOk + '/6 ' + (d.wOk === 6 ? '成功' : d.wOk > 0 ? '部分失败' : '全失败');
   const rW1 = document.querySelector('#ring-w1');
   const rW2 = document.querySelector('#ring-w2');
-  rW1.style.strokeDashoffset = String(CIRC * (1 - w1Pct / 100));
-  rW2.style.strokeDashoffset = String(wOk > 0 ? 0 : CIRC);
-  document.querySelector('#ring-web-txt').textContent = w1Pct + '/' + w2Pct;
-  document.querySelector('#web-share-val').textContent = 'W1 ' + w1Pct + '% · W2 ' + w2Pct + '%';
-  document.querySelector('#web-share-sub').textContent = !w1Up && w2Up
-    ? 'Web01 已摘除 · Web02 接管 100%'
-    : !w2Up && w1Up
-    ? 'Web02 已摘除 · Web01 接管 100%'
-    : (w1Up && w2Up ? '双 Web 负载均衡轮询正常' : '双 Web 均离线');
+  if (d.probeValid && d.wOk > 0) {
+    rW1.style.strokeDashoffset = String(CIRC * (1 - d.w1Pct / 100));
+    rW2.style.strokeDashoffset = '0';
+    document.querySelector('#ring-web-txt').textContent = d.w1Pct + '/' + d.w2Pct;
+    document.querySelector('#web-share-val').textContent = 'W1 ' + d.w1Pct + '% · W2 ' + d.w2Pct + '%';
+  } else {
+    rW1.style.strokeDashoffset = String(CIRC);
+    rW2.style.strokeDashoffset = String(CIRC);
+    document.querySelector('#ring-web-txt').textContent = '—';
+    document.querySelector('#web-share-val').textContent = !d.probeValid ? '数据过期' : '不可判定 (0/6)';
+  }
+  document.querySelector('#web-share-sub').textContent = !d.probeValid
+    ? '探针数据过期，暂不判定分流'
+    : (d.w1Health === 0 && d.w2Health === 0) ? '双 Web 均不可达，无可用后端'
+    : !d.wOk ? '动态请求 0/6 全部失败，分流不可判定'
+    : (d.w1Health === 0 && d.w2Health === 1) ? 'Web01 不可达 · Web02 单机承接（' + d.wOk + '/6）'
+    : (d.w2Health === 0 && d.w1Health === 1) ? 'Web02 不可达 · Web01 单机承接（' + d.wOk + '/6）'
+    : d.wOk < 6 ? '双端在线但仅 ' + d.wOk + '/6 成功'
+    : '双 Web 负载均衡轮询正常（6/6）';
 
-  // 4. Database Read/Write Path Gauge (mysqld status via node_exporter systemd collector — preserves strict DB firewall)
-  const db1Up = m.get('unit/192.168.100.41:9100/mysqld.service') === 1;
-  const db2Up = m.get('unit/192.168.100.42:9100/mysqld.service') === 1;
-  const rRep = m.get('route_replica') === 1;
-  const rPri = m.get('route_primary') === 1;
-  const dbState = (!db1Up && !db2Up) ? 'bad' : (!db1Up || !db2Up || rPri) ? 'warn' : 'good';
+  // 4. Card: MySQL Read/Write Path (pair-aware, never overclaims writable)
+  const dbState = (d.db1Svc === 0 && d.db2Svc === 0) ? 'bad'
+    : (!d.probeValid || d.db1Svc === 0 || d.db2Svc === 0 || d.dbRoute !== 'replica' || d.db1Svc === undefined || d.db2Svc === undefined) ? 'warn'
+    : 'good';
   document.querySelector('#card-db').dataset.state = dbState;
   const dbb = document.querySelector('#db-badge');
   dbb.className = 'badge ' + dbState;
-  dbb.textContent = !db1Up ? '只读保护模式' : (!db2Up || rPri) ? '已降级主库读' : '读写分离正常';
+  dbb.textContent = (d.db1Svc === 0 && d.db2Svc === 0) ? '双库已停服'
+    : !d.probeValid ? '探针过期'
+    : d.db1Svc === 0 ? '主库离线'
+    : d.db2Svc === 0 ? '从库离线'
+    : d.dbRoute === 'primary' ? '主库读 · 查从库'
+    : d.dbRoute === 'unknown' ? '路由未知'
+    : '读写分离正常';
+
   const rBadge = document.querySelector('#db-read-badge');
-  rBadge.className = 'badge ' + (rRep ? 'good' : rPri ? 'warn' : 'bad');
-  rBadge.textContent = rRep ? '从库 replica' : rPri ? '回退主库 primary' : '读取异常';
+  if (d.db1Svc === 0 && d.db2Svc === 0) {
+    rBadge.className = 'badge bad'; rBadge.textContent = '不可用（双库停）';
+  } else if (!d.probeValid) {
+    rBadge.className = 'badge muted'; rBadge.textContent = '探针过期';
+  } else if (d.dbRoute === 'replica') {
+    rBadge.className = 'badge good'; rBadge.textContent = '从库 replica';
+  } else if (d.dbRoute === 'primary') {
+    rBadge.className = 'badge warn'; rBadge.textContent = d.db2Svc === 0 ? '回退主库 primary' : '主库 primary（查从库）';
+  } else {
+    rBadge.className = 'badge warn'; rBadge.textContent = '路由未知';
+  }
+
   const wBadge = document.querySelector('#db-write-badge');
-  wBadge.className = 'badge ' + (db1Up ? 'good' : 'bad');
-  wBadge.textContent = db1Up ? '主库 db01 可写' : '主库离线 (写入暂停)';
-  document.querySelector('#db-desc').textContent = !db1Up
-    ? '主库停服：公告仍由从库只读提供'
-    : !db2Up ? '从库停服：应用已自动回退主库读取' : '主库负责反馈写入 · 从库分担公告读取';
+  if (d.db1Svc === 0) {
+    wBadge.className = 'badge bad'; wBadge.textContent = '主库停服（不可写）';
+  } else if (d.db1Svc === 1) {
+    wBadge.className = 'badge good'; wBadge.textContent = 'db01 mysqld 在线';
+  } else {
+    wBadge.className = 'badge muted'; wBadge.textContent = '主库采集缺失';
+  }
 
-  // 5. 4-Tier Live Topology Cards
-  const dns1Up = m.get('dns_dns01') === 1;
-  const dns2Up = m.get('dns_db02') === 1;
-  setNode('dns01', dns1Up ? 'good' : 'bad', dns1Up ? '在线' : 'named 离线');
+  document.querySelector('#db-desc').textContent = (d.db1Svc === 0 && d.db2Svc === 0)
+    ? '双库 mysqld 均停服，读写均不可确认'
+    : !d.probeValid ? '探针过期，仅展示 mysqld 进程状态'
+    : d.db1Svc === 0 ? (d.db2Svc === 1 && d.httpsUp && d.dbRoute === 'replica' ? '主库停服；从库当前承载公告只读' : '主库停服，写入不可用')
+    : d.db2Svc === 0 ? (d.dbRoute === 'primary' ? '从库停服，公告读已回退主库' : '从库停服，读路由暂未确认')
+    : d.dbRoute === 'primary' ? '双库 mysqld 在线但读路由为 primary，请查从库连接'
+    : d.dbRoute === 'unknown' ? '未读取到 X-Portal-DB 响应头（写状态以实测写入为准）'
+    : '从库承接公告读 · 主库 mysqld 在线（写与复制以实测为准）';
+
+  // 5. 4-Tier Live Topology Cards (driven by exact same diagnosis)
+  const d1St = !d.probeValid ? (d.dns1Svc === 0 ? 'bad' : 'warn') : d.dns1Probe === 1 ? 'good' : 'bad';
+  setNode('dns01', d1St, d.dns1Svc === 0 ? 'named 停服' : !d.probeValid ? '探针过期' : d.dns1Probe === 1 ? '在线' : '解析失败');
   const td1 = document.querySelector('#tag-dns01');
-  td1.className = 'badge ' + (dns1Up ? 'good' : 'bad');
-  td1.textContent = dns1Up ? '主解析正常' : '停止响应 · 转备 DNS';
+  td1.className = 'badge ' + d1St;
+  td1.textContent = !d.probeValid ? '探针已过期' : d.dns1Probe === 1 ? '主解析正常' : (d.dns2Probe === 1 ? '解析失败 · 备 DNS 可用' : '主备均不可解析');
 
-  setNode('dns02', dns2Up ? (dns1Up ? 'good' : 'warn') : 'bad', dns2Up ? (dns1Up ? '在线' : '接管解析') : '离线');
+  const d2St = !d.probeValid ? (d.dns2Svc === 0 ? 'bad' : 'warn') : d.dns2Probe === 0 ? 'bad' : (d.dns1Probe === 0 ? 'warn' : 'good');
+  setNode('dns02', d2St, d.dns2Svc === 0 ? 'named 停服' : !d.probeValid ? '探针过期' : d.dns2Probe === 0 ? '解析失败' : (d.dns1Probe === 0 ? '备援接管' : '在线'));
   const td2 = document.querySelector('#tag-dns02');
-  td2.className = 'badge ' + (dns2Up ? (dns1Up ? 'muted' : 'warn') : 'bad');
-  td2.textContent = dns2Up ? (dns1Up ? '区域同步就绪' : '正在接管域名解析') : '备解析离线';
+  td2.className = 'badge ' + (d2St === 'good' ? 'muted' : d2St);
+  td2.textContent = !d.probeValid ? '探针已过期' : d.dns2Probe === 0 ? '备用解析异常' : (d.dns1Probe === 0 ? '主 DNS 异常 · 备援可用' : '区域同步就绪');
 
-  const lb1Tags = [];
-  if (v100 === 'lb01') lb1Tags.push(['good', '持有 VIP .100']);
-  if (v101 === 'lb01') lb1Tags.push(['warn', '接管 VIP .101']);
-  if (lb01Ka === 0) lb1Tags.push(['bad', 'keepalived 停']);
-  if (!lb01Up) lb1Tags.push(['bad', 'nginx 停']);
-  if (!lb1Tags.length) lb1Tags.push(['warn', '无 VIP (待恢复)']);
-  setNode('lb01', (!lb01Up || lb01Ka === 0) ? 'bad' : (v101 === 'lb01' ? 'warn' : 'good'), (!lb01Up || lb01Ka === 0) ? '异常' : '在线', lb1Tags);
+  // LB01 & LB02 tags distinguish systemd process state from HTTP probe
+  const buildLb = (host, name, ngx, ka, httpOk, owns100, owns101, peerOwned100, peerOwned101) => {
+    const tags = [];
+    if (d.probeValid) {
+      if (owns100) tags.push([name === 'lb01' ? 'good' : 'warn', name === 'lb01' ? '持有 VIP .100' : '接管 VIP .100']);
+      if (owns101) tags.push([name === 'lb02' ? 'good' : 'warn', name === 'lb02' ? '持有 VIP .101' : '接管 VIP .101']);
+    } else {
+      tags.push(['muted', 'VIP 探针过期']);
+    }
+    if (ka === 0) tags.push(['bad', 'keepalived 停']);
+    if (ngx === 0) tags.push(['bad', 'nginx 停']);
+    else if (ngx === 1 && d.probeValid && httpOk === 0) tags.push(['warn', 'nginx 在线 · HTTPS 失败']);
+    if (ngx === undefined || ka === undefined) tags.push(['muted', '节点采集缺失']);
+    if (!tags.length) tags.push(['warn', '无 VIP 归属']);
+    const bad = (ka === 0 || ngx === 0);
+    const warn = (!d.probeValid || (d.probeValid && httpOk === 0) || (name === 'lb01' && owns101) || (name === 'lb02' && owns100) || ngx === undefined);
+    const st = bad ? 'bad' : warn ? 'warn' : 'good';
+    const lbl = bad ? '服务停服' : !d.probeValid ? '探针过期' : (name === 'lb02' && owns100) ? '接管主 VIP' : (name === 'lb01' && owns101) ? '接管备 VIP' : warn ? '探测异常' : '在线';
+    setNode(name, st, lbl, tags);
+  };
+  buildLb('21', 'lb01', d.lb1Ngx, d.lb1Ka, d.lb1Http, d.v100 === 'lb01', d.v101 === 'lb01');
+  buildLb('22', 'lb02', d.lb2Ngx, d.lb2Ka, d.lb2Http, d.v100 === 'lb02', d.v101 === 'lb02');
 
-  const lb2Tags = [];
-  if (v101 === 'lb02') lb2Tags.push(['good', '持有 VIP .101']);
-  if (v100 === 'lb02') lb2Tags.push(['warn', '接管 VIP .100']);
-  if (lb02Ka === 0) lb2Tags.push(['bad', 'keepalived 停']);
-  if (!lb02Up) lb2Tags.push(['bad', 'nginx 停']);
-  if (!lb2Tags.length) lb2Tags.push(['warn', '无 VIP (待恢复)']);
-  setNode('lb02', (!lb02Up || lb02Ka === 0) ? 'bad' : (v100 === 'lb02' ? 'warn' : 'good'), (!lb02Up || lb02Ka === 0) ? '异常' : (v100 === 'lb02' ? '接管主 VIP' : '在线'), lb2Tags);
+  // Web01 & Web02 (never claim peer takeover when peer is also down or wOk === 0)
+  const buildWeb = (name, health, peerHealth, ngx, pct) => {
+    const bothDown = d.probeValid && d.w1Health === 0 && d.w2Health === 0;
+    const st = !d.probeValid ? (ngx === 0 ? 'bad' : 'warn')
+      : (health === 0 || ngx === 0) ? 'bad'
+      : !d.wOk ? 'bad'
+      : (peerHealth === 0 || d.wOk < 6) ? 'warn'
+      : 'good';
+    const lbl = ngx === 0 ? 'nginx 停服'
+      : !d.probeValid ? '探针过期'
+      : health === 0 ? '不可达'
+      : !d.wOk ? '动态 0/6'
+      : peerHealth === 0 ? '单机承接'
+      : '在线';
+    setNode(name, st, lbl);
+    document.querySelector('#bar-' + name).style.width = (d.probeValid && d.wOk > 0 && pct !== undefined ? pct : 0) + '%';
+    const tag = document.querySelector('#tag-' + name);
+    tag.className = 'badge ' + st;
+    tag.textContent = !d.probeValid ? '探针已过期'
+      : bothDown ? '双端均不可达'
+      : health === 0 ? '已摘除 (0%)'
+      : !d.wOk ? 'healthz 正常 · 入口 0/6'
+      : '流量占比 ' + pct + '%（' + d.wOk + '/6）';
+  };
+  buildWeb('web01', d.w1Health, d.w2Health, d.w1Ngx, d.w1Pct);
+  buildWeb('web02', d.w2Health, d.w1Health, d.w2Ngx, d.w2Pct);
 
-  setNode('web01', w1Up ? (!w2Up ? 'warn' : 'good') : 'bad', w1Up ? (!w2Up ? '单机接管' : '在线') : 'nginx 离线');
-  document.querySelector('#bar-web01').style.width = w1Pct + '%';
-  const tw1 = document.querySelector('#tag-web01');
-  tw1.className = 'badge ' + (w1Up ? (!w2Up ? 'warn' : 'good') : 'bad');
-  tw1.textContent = w1Up ? '流量占比 ' + w1Pct + '%' : '已自动摘除 (0%)';
-
-  setNode('web02', w2Up ? (!w1Up ? 'warn' : 'good') : 'bad', w2Up ? (!w1Up ? '单机接管' : '在线') : 'nginx 离线');
-  document.querySelector('#bar-web02').style.width = w2Pct + '%';
-  const tw2 = document.querySelector('#tag-web02');
-  tw2.className = 'badge ' + (w2Up ? (!w1Up ? 'warn' : 'good') : 'bad');
-  tw2.textContent = w2Up ? '流量占比 ' + w2Pct + '%' : '已自动摘除 (0%)';
-
-  setNode('db01', db1Up ? (!db2Up ? 'warn' : 'good') : 'bad', db1Up ? (!db2Up ? '读写接管' : '在线') : 'mysqld 离线');
+  // DB01 & DB02
+  const bothDbDown = (d.db1Svc === 0 && d.db2Svc === 0);
+  const db1St = d.db1Svc === 0 ? 'bad' : d.db1Svc === undefined ? 'warn' : (d.db2Svc === 0 || d.dbRoute === 'primary') ? 'warn' : 'good';
+  setNode('db01', db1St, d.db1Svc === 0 ? 'mysqld 停服' : d.db1Svc === undefined ? '采集缺失' : (d.db2Svc === 0 && d.dbRoute === 'primary') ? '读写接管' : '在线');
   const tdb1 = document.querySelector('#tag-db01');
-  tdb1.className = 'badge ' + (db1Up ? (!db2Up ? 'warn' : 'good') : 'bad');
-  tdb1.textContent = db1Up ? (!db2Up ? '接管降级读 + 写' : '主库正常写入') : '主库停服 · 写入保护';
+  tdb1.className = 'badge ' + db1St;
+  tdb1.textContent = bothDbDown ? '双库停服 · 不可读写'
+    : d.db1Svc === 0 ? '主库停服 · 写入不可用'
+    : d.db1Svc === undefined ? '节点采集缺失'
+    : (d.db2Svc === 0 && d.dbRoute === 'primary') ? '承接降级读 + 主库在线'
+    : d.dbRoute === 'primary' ? '当前承担读路由（请查从库）'
+    : 'mysqld 在线';
 
-  setNode('db02', db2Up ? (!db1Up ? 'warn' : 'good') : 'bad', db2Up ? (!db1Up ? '只读兜底' : '在线') : 'mysqld 离线');
+  const db2St = d.db2Svc === 0 ? 'bad' : d.db2Svc === undefined ? 'warn' : (d.db1Svc === 0 || d.dbRoute === 'primary') ? 'warn' : 'good';
+  setNode('db02', db2St, d.db2Svc === 0 ? 'mysqld 停服' : d.db2Svc === undefined ? '采集缺失' : (d.db1Svc === 0 && d.dbRoute === 'replica') ? '只读承接' : '在线');
   const tdb2 = document.querySelector('#tag-db02');
-  tdb2.className = 'badge ' + (db2Up ? (!db1Up ? 'warn' : 'good') : 'bad');
-  tdb2.textContent = db2Up ? (!db1Up ? '兜底承载公告只读' : '从库只读复制正常') : '从库停服 · 回退主库';
+  tdb2.className = 'badge ' + db2St;
+  tdb2.textContent = bothDbDown ? '双库停服 · 不可读写'
+    : d.db2Svc === 0 ? (d.dbRoute === 'primary' ? '从库停服 · 已回退主库' : '从库停服')
+    : d.db2Svc === undefined ? '节点采集缺失'
+    : d.dbRoute === 'primary' ? 'mysqld 在线但未承接读路由'
+    : (d.db1Svc === 0 && d.dbRoute === 'replica') ? '兜底承载公告只读'
+    : d.dbRoute === 'replica' ? '承接公告只读（replica）'
+    : 'mysqld 在线（路由未知）';
 
-  // 6. 7-Node Resource & Chronyd Matrix
-  let onlineCount = 0;
-  const chronyDownNodes = [];
+  // 6. 7-Node Resource & 3-Factor Chronyd Matrix
   const frag = document.createDocumentFragment();
-  for (const [host, role, name] of inventory) {
-    const inst = '192.168.100.' + host + ':9100';
-    const up = m.get('up/' + inst) === 1;
-    if (up) onlineCount += 1;
-
+  for (const r of d.nodeRows) {
     const tr = document.createElement('tr');
     const th = document.createElement('th');
-    th.innerHTML = name + ' · ' + role + '<small>192.168.100.' + host + '</small>';
+    th.innerHTML = r.name + ' · ' + r.role + '<small>192.168.100.' + r.host + '</small>';
     tr.append(th);
 
     const tdUp = tr.insertCell();
-    tdUp.innerHTML = '<span class="badge ' + (up ? 'good' : 'bad') + '">' + (up ? '在线' : '离线') + '</span>';
+    tdUp.innerHTML = '<span class="badge ' + (r.up ? 'good' : 'bad') + '">' + (r.up ? '在线' : '采集缺失') + '</span>';
 
-    const chUnit = m.get('unit/' + inst + '/chronyd.service');
-    const timex = m.get('timex/' + inst);
-    const offset = m.get('offset/' + inst);
-    const chOk = up && (chUnit === undefined ? timex === 1 : chUnit === 1);
-    if (up && !chOk) chronyDownNodes.push(name);
     const tdCh = tr.insertCell();
-    tdCh.innerHTML = !up
-      ? '<span class="badge muted">—</span>'
-      : chOk
-      ? '<span class="badge good">已同步' + (offset !== undefined ? ' (' + offset.toFixed(1) + 'ms)' : '') + '</span>'
-      : '<span class="badge bad">chronyd 离线</span>';
+    tdCh.innerHTML = '<span class="badge ' + r.timeState + '">' + r.timeText + '</span>';
 
-    for (const key of ['cpu', 'mem', 'disk']) {
+    for (const val of [r.cpu, r.mem, r.disk]) {
       const td = tr.insertCell();
-      const val = m.get(key + '/' + inst);
-      if (!up || val === undefined || val < 0 || val > 100) {
+      if (!r.up || val === undefined || val < 0 || val > 100) {
         td.textContent = '—';
         continue;
       }
@@ -854,59 +1118,92 @@ function render(raw) {
     frag.append(tr);
   }
   document.querySelector('#nodes').replaceChildren(frag);
-  document.querySelector('#matrix-summary').textContent = '在线 ' + onlineCount + ' / ' + inventory.length + (chronyDownNodes.length ? ' · 时间同步异常：' + chronyDownNodes.join(', ') : ' · 全部时间已同步');
+  document.querySelector('#matrix-summary').textContent =
+    '采集在线 ' + d.onlineCount + ' / ' + inventory.length +
+    (d.timeIssues.length ? ' · 时间异常：' + d.timeIssues.join('；') : (d.onlineCount === inventory.length ? ' · 全部时间已同步' : ' · 存在采集缺失节点'));
 
-  // 7. Top Fault-Impact Summary Banner
-  const issues = [];
-  if (!dns1Up) issues.push('主 DNS (dns01) 离线，备 DNS (db02) 接管');
-  if (lb01Ka === 0) issues.push('lb01 Keepalived 离线，VIP .100 已漂移至 ' + v100.toUpperCase());
-  if (!lb01Up) issues.push('lb01 Nginx 离线，流量已切至 LB02');
-  if (!lb02Up || lb02Ka === 0) issues.push('lb02 入口服务异常，VIP 由 LB01 接管');
-  if (!w1Up) issues.push('web01 Nginx 离线，web02 单机承接 100% 动态流量（' + wOk + '/6 成功）');
-  if (!w2Up) issues.push('web02 Nginx 离线，web01 单机承接 100% 动态流量（' + wOk + '/6 成功）');
-  if (!db2Up) issues.push('MySQL 从库 db02 离线，公告读流量已自动回退主库 db01');
-  if (!db1Up) issues.push('MySQL 主库 db01 离线，反馈写入受只读保护，从库仍可浏览公告');
-  if (chronyDownNodes.length) issues.push(chronyDownNodes.join('/') + ' 时间同步服务 chronyd 离线');
-
+  // 7. Top Fault-Impact Summary Banner (strictly consistent with diagnosis)
   const banner = document.querySelector('#impact-banner');
   const titleEl = document.querySelector('#impact-title');
   const subEl = document.querySelector('#impact-sub');
-  if (!httpsUp) {
+  if (d.probeMissing || d.probeStale) {
+    banner.dataset.level = d.probeMissing ? 'bad' : 'warn';
+    titleEl.textContent = d.probeMissing
+      ? '【业务探针缺失】无法判定集群运行与接管状态（采集 ' + d.onlineCount + '/' + inventory.length + '）'
+      : '【探针数据已过期（' + Math.round(d.probeAge) + ' 秒前）】已停止推断故障接管（采集 ' + d.onlineCount + '/' + inventory.length + '）';
+    subEl.textContent = d.issues.join(' ｜ ');
+  } else if (!d.httpsUp) {
     banner.dataset.level = 'bad';
-    titleEl.textContent = '【服务中断告警】主入口 HTTPS 探测失败';
-    subEl.textContent = issues.length ? issues.join('；') : '请立即检查入口 VIP、Nginx 及后端状态。';
-  } else if (issues.length) {
-    banner.dataset.level = 'warn';
-    titleEl.textContent = '【故障自动接管中】集群检测到 ' + issues.length + ' 项异常，门户业务持续在线（200 OK）';
-    subEl.textContent = issues.join(' ｜ ');
+    titleEl.textContent = '【服务不可用告警】主入口 HTTPS 探测失败（采集 ' + d.onlineCount + '/' + inventory.length + '）';
+    subEl.textContent = d.issues.join(' ｜ ');
+  } else if (d.issues.length) {
+    banner.dataset.level = d.severity === 'bad' ? 'bad' : 'warn';
+    titleEl.textContent = '【检测到 ' + d.issues.length + ' 项异常】采集 ' + d.onlineCount + '/' + inventory.length + ' · 入口 HTTPS 200';
+    subEl.textContent = d.issues.join(' ｜ ');
   } else {
     banner.dataset.level = 'good';
-    titleEl.textContent = '全链路健康运行：7/7 节点在线 · 入口双活 · Web 均衡 · 主从读写分离';
-    subEl.textContent = '当前 VIP .100 在 LB01，.101 在 LB02，Web01/Web02 分流 ' + w1Pct + '%/' + w2Pct + '%，读库路由 replica，时间同步正常。';
+    titleEl.textContent = '全链路健康运行：' + d.onlineCount + '/' + inventory.length + ' 节点在线 · 入口双活 · Web 均衡 · 主从读写分离';
+    subEl.textContent = 'VIP .100→' + d.v100.toUpperCase() + ' / .101→' + d.v101.toUpperCase() +
+      '，Web 分流 ' + d.w1Pct + '%/' + d.w2Pct + '%（' + d.wOk + '/6），读库路由 ' + d.dbRoute + '，时间同步正常。';
   }
 
-  // 8. Diff & Record Real-Time Fault Events
-  const snap = {
-    dns1Up, lb01Up, lb02Up, lb01Ka: lb01Ka !== 0, lb02Ka: lb02Ka !== 0,
-    v100, v101, w1Up, w2Up, db1Up, db2Up, rRep, rPri,
-    chronyDown: chronyDownNodes.join(',')
+  // 8. Diff & Record Real-Time Fault Events (from exact same diagnosis)
+  const snapKey = {
+    probeStale: d.probeStale || d.probeMissing,
+    v100: d.v100, lb1Ka: d.lb1Ka, lb1Ngx: d.lb1Ngx,
+    w1Health: d.w1Health, w2Health: d.w2Health, wOk: d.wOk,
+    dns1Probe: d.dns1Probe, dns2Probe: d.dns2Probe,
+    db1Svc: d.db1Svc, db2Svc: d.db2Svc, dbRoute: d.dbRoute,
+    timeIssues: d.timeIssues.join('|'),
+    scrapeMissing: d.scrapeMissingNodes.join('|'),
   };
-  if (!prevSnap && issues.length && !events.length) {
-    for (const msg of issues) addEvent('warn', '【当前活跃切换】' + msg);
+  if (!prevSnap && d.issues.length && !events.length) {
+    for (const msg of d.issues) addEvent(d.severity === 'bad' ? 'bad' : 'warn', '【当前状态】' + msg);
   }
   if (prevSnap) {
-    if (prevSnap.v100 !== snap.v100) addEvent(snap.v100 === 'lb01' ? 'good' : 'warn', '【VIP 切换】主入口 VIP .100 归属变更：' + prevSnap.v100.toUpperCase() + ' → ' + snap.v100.toUpperCase());
-    if (prevSnap.lb01Ka !== snap.lb01Ka) addEvent(snap.lb01Ka ? 'good' : 'bad', snap.lb01Ka ? '【服务恢复】lb01 keepalived 已恢复在线' : '【故障触发】lb01 keepalived 停止运行');
-    if (prevSnap.lb01Up !== snap.lb01Up) addEvent(snap.lb01Up ? 'good' : 'bad', snap.lb01Up ? '【服务恢复】lb01 nginx 已恢复在线' : '【故障触发】lb01 nginx 停止运行');
-    if (prevSnap.w1Up !== snap.w1Up) addEvent(snap.w1Up ? 'good' : 'bad', snap.w1Up ? '【服务恢复】web01 nginx 恢复，重新加入负载均衡池' : '【故障触发】web01 nginx 离线 → 流量自动切至 web02 (100%)');
-    if (prevSnap.w2Up !== snap.w2Up) addEvent(snap.w2Up ? 'good' : 'bad', snap.w2Up ? '【服务恢复】web02 nginx 恢复，重新加入负载均衡池' : '【故障触发】web02 nginx 离线 → 流量自动切至 web01 (100%)');
-    if (prevSnap.dns1Up !== snap.dns1Up) addEvent(snap.dns1Up ? 'good' : 'bad', snap.dns1Up ? '【服务恢复】主 DNS (dns01) named 已恢复解析' : '【故障触发】主 DNS (dns01) named 离线 → 由备 DNS (db02) 兜底');
-    if (prevSnap.db2Up !== snap.db2Up) addEvent(snap.db2Up ? 'good' : 'bad', snap.db2Up ? '【服务恢复】MySQL 从库 db02 已恢复，读流量切回从库' : '【故障触发】MySQL 从库 db02 离线 → 公告读取自动回退主库 db01');
-    if (prevSnap.db1Up !== snap.db1Up) addEvent(snap.db1Up ? 'good' : 'bad', snap.db1Up ? '【服务恢复】MySQL 主库 db01 已恢复写入能力' : '【故障触发】MySQL 主库 db01 离线 → 触发只读降级保护');
-    if (prevSnap.chronyDown !== snap.chronyDown) addEvent(snap.chronyDown ? 'bad' : 'good', snap.chronyDown ? '【基线告警】节点时间同步 chronyd 离线：' + snap.chronyDown : '【基线恢复】全部节点 chronyd 时间同步已恢复');
+    if (prevSnap.probeStale !== snapKey.probeStale) {
+      addEvent(snapKey.probeStale ? 'warn' : 'good', snapKey.probeStale ? '【数据过期】业务探针超时未更新，已暂停接管推断' : '【探针恢复】业务探针采样已恢复实时更新');
+    }
+    if (d.probeValid && prevSnap.v100 !== snapKey.v100 && prevSnap.v100 !== 'unknown') {
+      addEvent(snapKey.v100 === 'lb01' ? 'good' : 'warn', '【VIP 变更】主入口 VIP .100 归属：' + prevSnap.v100.toUpperCase() + ' → ' + snapKey.v100.toUpperCase());
+    }
+    if (prevSnap.lb1Ka !== snapKey.lb1Ka && snapKey.lb1Ka !== undefined) {
+      addEvent(snapKey.lb1Ka === 1 ? 'good' : 'bad', snapKey.lb1Ka === 1 ? '【进程恢复】lb01 keepalived 已恢复' : '【故障触发】lb01 keepalived 停服');
+    }
+    if (prevSnap.lb1Ngx !== snapKey.lb1Ngx && snapKey.lb1Ngx !== undefined) {
+      addEvent(snapKey.lb1Ngx === 1 ? 'good' : 'bad', snapKey.lb1Ngx === 1 ? '【进程恢复】lb01 nginx 已恢复' : '【故障触发】lb01 nginx 停服');
+    }
+    if (d.probeValid && (prevSnap.w1Health !== snapKey.w1Health || prevSnap.w2Health !== snapKey.w2Health || prevSnap.wOk !== snapKey.wOk)) {
+      if (snapKey.w1Health === 0 && snapKey.w2Health === 0) addEvent('bad', '【故障触发】双 Web 均不可达');
+      else if (snapKey.wOk === 0) addEvent('bad', '【请求异常】Web 动态请求 0/6 全部失败');
+      else if (snapKey.w1Health === 0) addEvent('warn', '【后端切换】web01 不可达 → web02 单机承接（' + snapKey.wOk + '/6）');
+      else if (snapKey.w2Health === 0) addEvent('warn', '【后端切换】web02 不可达 → web01 单机承接（' + snapKey.wOk + '/6）');
+      else if (prevSnap.w1Health === 0 || prevSnap.w2Health === 0 || prevSnap.wOk === 0) addEvent('good', '【后端恢复】双 Web 恢复均衡分流（' + snapKey.wOk + '/6）');
+    }
+    if (d.probeValid && (prevSnap.dns1Probe !== snapKey.dns1Probe || prevSnap.dns2Probe !== snapKey.dns2Probe)) {
+      if (snapKey.dns1Probe === 0 && snapKey.dns2Probe === 0) addEvent('bad', '【DNS 异常】主备 DNS 均解析失败');
+      else if (snapKey.dns1Probe === 0) addEvent('warn', '【DNS 切换】主 DNS (dns01) 解析失败，备 DNS 可用');
+      else if (snapKey.dns2Probe === 0) addEvent('warn', '【DNS 告警】备用 DNS (db02) 解析异常');
+      else addEvent('good', '【DNS 恢复】主备 DNS 解析均已恢复正常');
+    }
+    if (prevSnap.db1Svc !== snapKey.db1Svc || prevSnap.db2Svc !== snapKey.db2Svc || (d.probeValid && prevSnap.dbRoute !== snapKey.dbRoute)) {
+      if (snapKey.db1Svc === 0 && snapKey.db2Svc === 0) addEvent('bad', '【数据库告警】主从 mysqld 均已停服，读写均不可用');
+      else if (snapKey.db1Svc === 0) addEvent('bad', '【数据库告警】主库 db01 mysqld 停服，写入不可用');
+      else if (snapKey.db2Svc === 0) addEvent('warn', '【数据库切换】从库 db02 mysqld 停服，读路由：' + snapKey.dbRoute);
+      else if (snapKey.dbRoute === 'primary') addEvent('warn', '【路由异常】双库 mysqld 在线但读路由为 primary，请核查从库');
+      else if (snapKey.dbRoute === 'replica') addEvent('good', '【数据库恢复】主从 mysqld 在线且读路由恢复 replica');
+    }
+    if (prevSnap.timeIssues !== snapKey.timeIssues) {
+      addEvent(snapKey.timeIssues ? 'warn' : 'good', snapKey.timeIssues ? '【时间异常】' + d.timeIssues.join('、') : '【时间恢复】全部在线节点时间同步正常');
+    }
+    if (prevSnap.scrapeMissing !== snapKey.scrapeMissing) {
+      addEvent(snapKey.scrapeMissing ? 'warn' : 'good', snapKey.scrapeMissing ? '【采集缺失】' + d.scrapeMissingNodes.join('、') : '【采集恢复】全部节点采集恢复在线');
+    }
   }
-  prevSnap = snap;
-  document.querySelector('#update-time').textContent = '最近刷新 ' + nowClock() + (paused ? ' · 已暂停' : ' · 每 3 秒更新');
+  prevSnap = snapKey;
+  lastSuccessClock = nowClock();
+  refreshFailed = false;
+  document.querySelector('#update-time').textContent = '最近成功刷新 ' + lastSuccessClock + (paused ? ' · 已暂停' : ' · 每 3 秒更新');
 }
 
 async function refresh() {
@@ -924,7 +1221,12 @@ async function refresh() {
     render(raw);
     source.replaceChildren(...raw.children);
   } catch {
-    document.querySelector('#update-time').textContent = '刷新超时 (' + nowClock() + ') · 若主入口故障请切带外 :9090';
+    refreshFailed = true;
+    const banner = document.querySelector('#impact-banner');
+    banner.dataset.level = 'bad';
+    document.querySelector('#impact-title').textContent = '【看板刷新失败】当前展示的为最后成功采样（' + lastSuccessClock + '）';
+    document.querySelector('#impact-sub').textContent = '拉取最新指标失败，页面数据可能已过时；若主入口发生故障请切换带外通道 http://192.168.100.11:9090/consoles/portal.html。';
+    document.querySelector('#update-time').textContent = '刷新失败 (' + nowClock() + ') · 最后成功 ' + lastSuccessClock;
   } finally {
     clearTimeout(t);
     refreshing = false;

@@ -11,7 +11,7 @@ vip100_lb01=0
 vip100_lb02=0
 db_replica=0
 db_primary=0
-db_down=0
+db_unknown=0
 
 hdr100="$(mktemp)"
 trap 'rm -f "$hdr100"' EXIT
@@ -36,7 +36,7 @@ esac
 case "$db100" in
   replica) db_replica=1 ;;
   primary) db_primary=1 ;;
-  *) db_down=1 ;;
+  *) db_unknown=1 ;;
 esac
 
 # 2. Secondary VIP (.101) edge owner
@@ -116,7 +116,7 @@ portal_web_probe_ok $w_ok
 # TYPE portal_db_route gauge
 portal_db_route{route="replica"} $db_replica
 portal_db_route{route="primary"} $db_primary
-portal_db_route{route="down"} $db_down
+portal_db_route{route="unknown"} $db_unknown
 # TYPE portal_dns_up gauge
 portal_dns_up{node="dns01"} $dns01_up
 portal_dns_up{node="db02"} $dns02_up
