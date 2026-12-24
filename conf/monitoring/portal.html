@@ -601,6 +601,7 @@ let prevSnap = null;
 let events = [];
 let lastSuccessClock = nowClock();
 let refreshFailed = false;
+let skewStreak = 0;
 
 try {
   const saved = sessionStorage.getItem('portal-fault-events');
@@ -758,8 +759,13 @@ function evaluateState(m) {
   const w1Ngx = unitState(m, '31', 'nginx.service');
   const w2Ngx = unitState(m, '32', 'nginx.service');
   const wOk = probeValid ? m.get('webOk') : undefined;
-  const w1Pct = (probeValid && wOk > 0) ? Math.round(m.get('share_web01') ?? 0) : undefined;
-  const w2Pct = (probeValid && wOk > 0) ? Math.round(m.get('share_web02') ?? 0) : undefined;
+  const rawW1Pct = probeValid ? m.get('share_web01') : undefined;
+  const rawW2Pct = probeValid ? m.get('share_web02') : undefined;
+  const shareMissing = (probeValid && wOk > 0 && (rawW1Pct === undefined || rawW2Pct === undefined));
+  const w1Pct = (probeValid && wOk > 0 && rawW1Pct !== undefined) ? Math.round(rawW1Pct) : undefined;
+  const w2Pct = (probeValid && wOk > 0 && rawW2Pct !== undefined) ? Math.round(rawW2Pct) : undefined;
+  const singleSideObserved = (probeValid && w1Health === 1 && w2Health === 1 && wOk > 0 && !shareMissing && (w1Pct === 0 || w2Pct === 0));
+  skewStreak = singleSideObserved ? (skewStreak + 1) : 0;
 
   const dns1Probe = probeValid ? m.get('dns_dns01') : undefined;
   const dns2Probe = probeValid ? m.get('dns_db02') : undefined;
@@ -773,7 +779,7 @@ function evaluateState(m) {
     : m.get('route_primary') === 1 ? 'primary'
     : 'unknown';
 
-  // 4. Single-source-of-truth diagnosis (pair-aware, zero mutual contradictions)
+  // 4. Single-source-of-truth diagnosis (pair-aware, zero mutual contradictions, no silent 0 backfill)
   const issues = [];
   let severity = 'good';
   const raise = (lvl, msg) => {
@@ -794,7 +800,13 @@ function evaluateState(m) {
   if (probeValid) {
     if (!httpsUp) raise('bad', '主入口 HTTPS 探测失败');
 
-    // DNS pair-aware
+    // DNS pair-aware (explicitly handle missing metrics)
+    if (dns1Probe === undefined || dns2Probe === undefined) {
+      const missDns = [];
+      if (dns1Probe === undefined) missDns.push('主 DNS (dns01)');
+      if (dns2Probe === undefined) missDns.push('备用 DNS (db02)');
+      raise('warn', 'DNS 探针指标缺失：' + missDns.join('、'));
+    }
     if (dns1Probe === 0 && dns2Probe === 0) {
       raise('bad', '主备 DNS 解析均失败（dns01 与 db02 均无正确响应）');
     } else if (dns1Probe === 0 && dns2Probe === 1) {
@@ -829,21 +841,36 @@ function evaluateState(m) {
       raise('warn', 'lb02 入口 HTTPS 探测失败（nginx 进程仍在线）');
     }
 
-    // Web pair-aware + 6-request success check
-    if (w1Health === 0 && w2Health === 0) {
+    // Web pair-aware + 6-request success check + missing share + single-side observation
+    if (w1Health === undefined || w2Health === undefined) {
+      raise('warn', 'Web 健康探针指标缺失，分流结论不完整');
+    } else if (w1Health === 0 && w2Health === 0) {
       raise('bad', '双 Web（web01 与 web02）均不可达，无可用后端');
     } else if (wOk === 0 || wOk === undefined) {
       raise('bad', '动态请求 0/6 成功，Web 分流不可判定');
+    } else if (shareMissing) {
+      raise('warn', 'Web 流量占比指标缺失（' + wOk + '/6 成功，分流不可判定）');
     } else if (w1Health === 0 && w2Health === 1) {
       raise('warn', 'web01 ' + (w1Ngx === 0 ? 'nginx 停服' : '不可达') + '，web02 单机承接（' + wOk + '/6 成功）');
     } else if (w2Health === 0 && w1Health === 1) {
       raise('warn', 'web02 ' + (w2Ngx === 0 ? 'nginx 停服' : '不可达') + '，web01 单机承接（' + wOk + '/6 成功）');
     } else if (wOk < 6) {
       raise('warn', 'Web 动态探测部分失败（' + wOk + '/6 成功，占比 W1 ' + w1Pct + '% / W2 ' + w2Pct + '%）');
+    } else if (singleSideObserved) {
+      const seen = w1Pct > 0 ? 'web01' : 'web02';
+      if (skewStreak >= 2) {
+        raise('warn', '双 Web healthz 正常但连续 ' + skewStreak + ' 轮仅观测到 ' + seen + ' 承接，请核查负载均衡（正式 P6 按 20 次统计）');
+      }
     }
   }
 
-  // DB pair-aware (independent systemd + probe route)
+  // DB pair-aware (explicitly handle missing mysqld unit metrics even when up == 1)
+  if (db1Svc === undefined || db2Svc === undefined) {
+    const missDb = [];
+    if (db1Svc === undefined) missDb.push('db01');
+    if (db2Svc === undefined) missDb.push('db02');
+    raise('warn', '数据库 mysqld 状态指标缺失：' + missDb.join('、'));
+  }
   if (db1Svc === 0 && db2Svc === 0) {
     raise('bad', '主从数据库（db01 与 db02）mysqld 均已停止，读写均不可用');
   } else if (db1Svc === 0 && db2Svc === 1) {
@@ -873,7 +900,7 @@ function evaluateState(m) {
     onlineCount, scrapeMissingNodes, timeIssues, nodeRows,
     httpsUp, latency,
     v100, v101, lb1Http, lb2Http, lb1Ka, lb2Ka, lb1Ngx, lb2Ngx,
-    w1Health, w2Health, w1Ngx, w2Ngx, wOk, w1Pct, w2Pct,
+    w1Health, w2Health, w1Ngx, w2Ngx, wOk, w1Pct, w2Pct, shareMissing, singleSideObserved, skewStreak,
     dns1Probe, dns2Probe, dns1Svc, dns2Svc,
     db1Svc, db2Svc, dbRoute,
     issues, severity,
@@ -927,18 +954,18 @@ function render(raw) {
     : vipDrifted ? '主备接管已生效（归属以实测为准）'
     : 'LB01 持 .100 · LB02 持 .101';
 
-  // 3. Card: Web Traffic Share (strictly bound to wOk & healthz)
+  // 3. Card: Web Traffic Share (strictly bound to wOk, shareMissing, singleSideObserved & healthz)
   const webState = !d.probeValid ? 'warn'
     : ((d.w1Health === 0 && d.w2Health === 0) || !d.wOk) ? 'bad'
-    : (d.w1Health === 0 || d.w2Health === 0 || d.wOk < 6) ? 'warn'
+    : (d.shareMissing || d.w1Health === undefined || d.w2Health === undefined || d.w1Health === 0 || d.w2Health === 0 || d.wOk < 6 || d.singleSideObserved) ? 'warn'
     : 'good';
   document.querySelector('#card-web').dataset.state = webState;
   const wokb = document.querySelector('#web-ok-badge');
-  wokb.className = 'badge ' + (!d.probeValid ? 'muted' : d.wOk === 6 ? 'good' : d.wOk > 0 ? 'warn' : 'bad');
+  wokb.className = 'badge ' + (!d.probeValid ? 'muted' : d.wOk === 6 ? (d.shareMissing || d.singleSideObserved ? 'warn' : 'good') : d.wOk > 0 ? 'warn' : 'bad');
   wokb.textContent = !d.probeValid ? '探针过期' : d.wOk + '/6 ' + (d.wOk === 6 ? '成功' : d.wOk > 0 ? '部分失败' : '全失败');
   const rW1 = document.querySelector('#ring-w1');
   const rW2 = document.querySelector('#ring-w2');
-  if (d.probeValid && d.wOk > 0) {
+  if (d.probeValid && d.wOk > 0 && !d.shareMissing) {
     rW1.style.strokeDashoffset = String(CIRC * (1 - d.w1Pct / 100));
     rW2.style.strokeDashoffset = '0';
     document.querySelector('#ring-web-txt').textContent = d.w1Pct + '/' + d.w2Pct;
@@ -947,15 +974,21 @@ function render(raw) {
     rW1.style.strokeDashoffset = String(CIRC);
     rW2.style.strokeDashoffset = String(CIRC);
     document.querySelector('#ring-web-txt').textContent = '—';
-    document.querySelector('#web-share-val').textContent = !d.probeValid ? '数据过期' : '不可判定 (0/6)';
+    document.querySelector('#web-share-val').textContent = !d.probeValid ? '数据过期'
+      : d.shareMissing ? '占比缺失 (' + d.wOk + '/6)'
+      : '不可判定 (0/6)';
   }
   document.querySelector('#web-share-sub').textContent = !d.probeValid
     ? '探针数据过期，暂不判定分流'
     : (d.w1Health === 0 && d.w2Health === 0) ? '双 Web 均不可达，无可用后端'
     : !d.wOk ? '动态请求 0/6 全部失败，分流不可判定'
+    : d.shareMissing ? '缺少分流占比指标（不回填为 0%）'
     : (d.w1Health === 0 && d.w2Health === 1) ? 'Web01 不可达 · Web02 单机承接（' + d.wOk + '/6）'
     : (d.w2Health === 0 && d.w1Health === 1) ? 'Web02 不可达 · Web01 单机承接（' + d.wOk + '/6）'
     : d.wOk < 6 ? '双端在线但仅 ' + d.wOk + '/6 成功'
+    : d.singleSideObserved ? (d.skewStreak >= 2
+      ? '连续 ' + d.skewStreak + ' 轮仅观测到单台（正式 P6 按 20 次统计）'
+      : '本轮 6 次仅观测到单台（正式 P6 按 20 次统计）')
     : '双 Web 负载均衡轮询正常（6/6）';
 
   // 4. Card: MySQL Read/Write Path (pair-aware, never overclaims writable)
@@ -1004,18 +1037,18 @@ function render(raw) {
     : d.dbRoute === 'unknown' ? '未读取到 X-Portal-DB 响应头（写状态以实测写入为准）'
     : '从库承接公告读 · 主库 mysqld 在线（写与复制以实测为准）';
 
-  // 5. 4-Tier Live Topology Cards (driven by exact same diagnosis)
-  const d1St = !d.probeValid ? (d.dns1Svc === 0 ? 'bad' : 'warn') : d.dns1Probe === 1 ? 'good' : 'bad';
-  setNode('dns01', d1St, d.dns1Svc === 0 ? 'named 停服' : !d.probeValid ? '探针过期' : d.dns1Probe === 1 ? '在线' : '解析失败');
+  // 5. 4-Tier Live Topology Cards (driven by exact same diagnosis, explicit unknown on missing metrics)
+  const d1St = !d.probeValid ? (d.dns1Svc === 0 ? 'bad' : 'warn') : d.dns1Probe === undefined ? 'warn' : d.dns1Probe === 1 ? 'good' : 'bad';
+  setNode('dns01', d1St, d.dns1Svc === 0 ? 'named 停服' : !d.probeValid ? '探针过期' : d.dns1Probe === undefined ? '指标缺失' : d.dns1Probe === 1 ? '在线' : '解析失败');
   const td1 = document.querySelector('#tag-dns01');
   td1.className = 'badge ' + d1St;
-  td1.textContent = !d.probeValid ? '探针已过期' : d.dns1Probe === 1 ? '主解析正常' : (d.dns2Probe === 1 ? '解析失败 · 备 DNS 可用' : '主备均不可解析');
+  td1.textContent = !d.probeValid ? '探针已过期' : d.dns1Probe === undefined ? '探针指标缺失' : d.dns1Probe === 1 ? '主解析正常' : (d.dns2Probe === 1 ? '解析失败 · 备 DNS 可用' : '主备均不可解析');
 
-  const d2St = !d.probeValid ? (d.dns2Svc === 0 ? 'bad' : 'warn') : d.dns2Probe === 0 ? 'bad' : (d.dns1Probe === 0 ? 'warn' : 'good');
-  setNode('dns02', d2St, d.dns2Svc === 0 ? 'named 停服' : !d.probeValid ? '探针过期' : d.dns2Probe === 0 ? '解析失败' : (d.dns1Probe === 0 ? '备援接管' : '在线'));
+  const d2St = !d.probeValid ? (d.dns2Svc === 0 ? 'bad' : 'warn') : d.dns2Probe === undefined ? 'warn' : d.dns2Probe === 0 ? 'bad' : (d.dns1Probe === 0 ? 'warn' : 'good');
+  setNode('dns02', d2St, d.dns2Svc === 0 ? 'named 停服' : !d.probeValid ? '探针过期' : d.dns2Probe === undefined ? '指标缺失' : d.dns2Probe === 0 ? '解析失败' : (d.dns1Probe === 0 ? '备援接管' : '在线'));
   const td2 = document.querySelector('#tag-dns02');
   td2.className = 'badge ' + (d2St === 'good' ? 'muted' : d2St);
-  td2.textContent = !d.probeValid ? '探针已过期' : d.dns2Probe === 0 ? '备用解析异常' : (d.dns1Probe === 0 ? '主 DNS 异常 · 备援可用' : '区域同步就绪');
+  td2.textContent = !d.probeValid ? '探针已过期' : d.dns2Probe === undefined ? '备用 DNS 指标缺失' : d.dns2Probe === 0 ? '备用解析异常' : (d.dns1Probe === 0 ? '主 DNS 异常 · 备援可用' : '区域同步就绪');
 
   // LB01 & LB02 tags distinguish systemd process state from HTTP probe
   const buildLb = (host, name, ngx, ka, httpOk, owns100, owns101, peerOwned100, peerOwned101) => {
@@ -1046,22 +1079,26 @@ function render(raw) {
     const st = !d.probeValid ? (ngx === 0 ? 'bad' : 'warn')
       : (health === 0 || ngx === 0) ? 'bad'
       : !d.wOk ? 'bad'
-      : (peerHealth === 0 || d.wOk < 6) ? 'warn'
+      : (d.shareMissing || health === undefined || peerHealth === 0 || d.wOk < 6 || d.singleSideObserved) ? 'warn'
       : 'good';
     const lbl = ngx === 0 ? 'nginx 停服'
       : !d.probeValid ? '探针过期'
+      : health === undefined ? '指标缺失'
       : health === 0 ? '不可达'
       : !d.wOk ? '动态 0/6'
+      : d.shareMissing ? '占比缺失'
       : peerHealth === 0 ? '单机承接'
       : '在线';
     setNode(name, st, lbl);
-    document.querySelector('#bar-' + name).style.width = (d.probeValid && d.wOk > 0 && pct !== undefined ? pct : 0) + '%';
+    document.querySelector('#bar-' + name).style.width = (d.probeValid && d.wOk > 0 && !d.shareMissing && pct !== undefined ? pct : 0) + '%';
     const tag = document.querySelector('#tag-' + name);
     tag.className = 'badge ' + st;
     tag.textContent = !d.probeValid ? '探针已过期'
       : bothDown ? '双端均不可达'
+      : health === undefined ? '健康指标缺失'
       : health === 0 ? '已摘除 (0%)'
       : !d.wOk ? 'healthz 正常 · 入口 0/6'
+      : d.shareMissing ? '占比指标缺失（' + d.wOk + '/6）'
       : '流量占比 ' + pct + '%（' + d.wOk + '/6）';
   };
   buildWeb('web01', d.w1Health, d.w2Health, d.w1Ngx, d.w1Pct);
@@ -1142,9 +1179,14 @@ function render(raw) {
     subEl.textContent = d.issues.join(' ｜ ');
   } else {
     banner.dataset.level = 'good';
-    titleEl.textContent = '全链路健康运行：' + d.onlineCount + '/' + inventory.length + ' 节点在线 · 入口双活 · Web 均衡 · 主从读写分离';
+    const shareSummary = d.singleSideObserved
+      ? 'Web 本轮仅观测到单台（' + d.w1Pct + '%/' + d.w2Pct + '%，正式 P6 按 20 次统计）'
+      : 'Web 分流 ' + d.w1Pct + '%/' + d.w2Pct + '%（' + d.wOk + '/6）';
+    titleEl.textContent = d.singleSideObserved
+      ? '全链路在线：' + d.onlineCount + '/' + inventory.length + ' 节点在线 · 本轮仅观测到单台 Web'
+      : '全链路健康运行：' + d.onlineCount + '/' + inventory.length + ' 节点在线 · 入口双活 · Web 均衡 · 主从读写分离';
     subEl.textContent = 'VIP .100→' + d.v100.toUpperCase() + ' / .101→' + d.v101.toUpperCase() +
-      '，Web 分流 ' + d.w1Pct + '%/' + d.w2Pct + '%（' + d.wOk + '/6），读库路由 ' + d.dbRoute + '，时间同步正常。';
+      '，' + shareSummary + '，读库路由 ' + d.dbRoute + '，时间同步正常。';
   }
 
   // 8. Diff & Record Real-Time Fault Events (from exact same diagnosis)

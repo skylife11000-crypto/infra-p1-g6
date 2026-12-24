@@ -37,7 +37,7 @@ function verifyReceiptToken(?string $token, string $secret, int $ttl = 60): bool
 $node = gethostname() ?: 'unknown';
 header("X-Portal-Node: $node");
 $config = parse_ini_file('/etc/portal/database.ini');
-$receiptSecret = (string) ($config['password'] ?? '');
+$receiptSecret = hash('sha256', 'portal-receipt-kdf-v1|' . (string) ($config['receipt_secret'] ?? $config['password'] ?? ''));
 $feedbackCategories = [
     '' => '',
     'network' => '网络故障',

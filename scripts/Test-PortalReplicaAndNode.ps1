@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 $opt=@('-i',"$env:USERPROFILE/.ssh/portal-oe-lab-ed25519",'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile=D:/study/portal-vms/install/known_hosts')
 $root='D:/study/infra-p1/evidence'
 $run='D:/VMware/vmrun.exe'
@@ -11,9 +11,15 @@ function Invoke-Lab([int]$ip,[string]$command,[string]$file) {
  if($status){throw "Guest .$ip verification failed: $status"}
  return $result
 }
-$request="set -e; hostname; date -Is; curl --cacert /home/ops/site.crt -fsS -D - -o /dev/null --data-urlencode 'message=$tag' https://www.portal.edu.cn/feedback; curl --cacert /home/ops/site.crt -fsSI 'https://www.portal.edu.cn/?sent=1'"
+$baseReq="set -o pipefail; hostname; date -Is; curl --cacert /home/ops/site.crt -fsSI https://www.portal.edu.cn/ | grep -Ei '^(HTTP/|X-Portal-(Node|DB):)'"
+$baseCheck=Invoke-Lab 11 $baseReq 'P09-P10/replication-entry.txt'
+if(-not ($baseCheck -match 'X-Portal-DB: replica')){throw 'Baseline home page did not read from replica'}
+$request="set -o pipefail; hostname; date -Is; curl --cacert /home/ops/site.crt -fsS -L --max-redirs 1 -b '' -D - -o /dev/null --data-urlencode 'message=$tag' https://www.portal.edu.cn/feedback | grep -Ei '^(HTTP/|Location:|X-Portal-(Node|DB):)'"
 $posted=Invoke-Lab 11 $request 'P09-P10/replication-entry.txt'
-if(-not ($posted -match ' 303 ') -or -not ($posted -match 'X-Portal-DB: primary')){throw 'Application write/read-primary evidence missing'}
+if(-not ($posted -match ' 303 ') -or -not ($posted -match 'Location: /\?sent=1') -or -not ($posted -match ' 200 ') -or -not ($posted -match 'X-Portal-DB: primary')){throw 'Application write/read-primary evidence missing'}
+$spoofReq="set -o pipefail; curl --cacert /home/ops/site.crt -fsS -D - -o /tmp/sent_spoof.html 'https://www.portal.edu.cn/?sent=1' | grep -Ei '^(HTTP/|X-Portal-(Node|DB):)'; echo spoof_banner=\$(grep -c '留言已提交' /tmp/sent_spoof.html || true); rm -f /tmp/sent_spoof.html"
+$spoof=Invoke-Lab 11 $spoofReq 'P09-P10/replication-entry.txt'
+if(-not ($spoof -match 'X-Portal-DB: replica') -or -not ($spoof -match 'spoof_banner=0')){throw 'Cookie-less /?sent=1 unexpectedly read primary or showed receipt'}
 $select="hostname; date -Is; sudo mysql --protocol=SOCKET --socket=/var/lib/mysql/mysql.sock -uroot -e `"SHOW REPLICA STATUS\\G; SELECT message FROM portal.feedback WHERE message='$tag';`""
 $replica=Invoke-Lab 42 $select 'P09-P10/replication-entry.txt'
 if(-not ($replica -match 'Replica_IO_Running: Yes') -or -not ($replica -match 'Replica_SQL_Running: Yes') -or -not ($replica -match 'Seconds_Behind_Source: 0') -or -not ($replica -match $tag)){throw 'Replica evidence missing'}
