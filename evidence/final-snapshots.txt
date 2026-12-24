@@ -1,5 +1,5 @@
 === portal-dns01 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -7,9 +7,10 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final
 
 === portal-lb01 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -17,9 +18,10 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final
 
 === portal-lb02 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -27,9 +29,10 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final
 
 === portal-web01 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -37,9 +40,10 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final
 
 === portal-web02 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -47,9 +51,10 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final
 
 === portal-db01 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -57,9 +62,10 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final
 
 === portal-db02 ===
-Total snapshots: 7
+Total snapshots: 8
 snap-base-20261215
 snap-final-20261215
 snap-final-20261216
@@ -67,3 +73,4 @@ snap-final-20261222
 snap-final-20261224
 snap-final-20261224-v2
 snap-final-20261224-frozen
+snap-final-20261224-final

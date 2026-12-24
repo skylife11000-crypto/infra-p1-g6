@@ -5,7 +5,8 @@ $run='D:/VMware/vmrun.exe'
 $vm='D:/study/portal-vms/portal-lb01/portal-lb01.vmx'
 $tag='replica-probe-'+(Get-Date -Format 'yyyyMMddHHmmss')
 function Invoke-Lab([int]$ip,[string]$command,[string]$file) {
- $result=@(& ssh @opt "ops@192.168.100.$ip" $command 2>&1)
+ $encoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($command.Replace("`r","")))
+ $result=@(& ssh.exe @opt "ops@192.168.100.$ip" "echo $encoded | base64 -d | timeout 60 bash -e")
  $status=$LASTEXITCODE
  $result | Out-File -FilePath "$root/$file" -Append -Encoding utf8
  if($status){throw "Guest .$ip verification failed: $status"}
@@ -17,7 +18,9 @@ if(-not ($baseCheck -match 'X-Portal-DB: replica')){throw 'Baseline home page di
 $request="set -o pipefail; hostname; date -Is; curl --cacert /home/ops/site.crt -fsS -L --max-redirs 1 -b '' -D - -o /dev/null --data-urlencode 'message=$tag' https://www.portal.edu.cn/feedback | grep -Ei '^(HTTP/|Location:|X-Portal-(Node|DB):)'"
 $posted=Invoke-Lab 11 $request 'P09-P10/replication-entry.txt'
 if(-not ($posted -match ' 303 ') -or -not ($posted -match 'Location: /\?sent=1') -or -not ($posted -match ' 200 ') -or -not ($posted -match 'X-Portal-DB: primary')){throw 'Application write/read-primary evidence missing'}
-$spoofReq="set -o pipefail; curl --cacert /home/ops/site.crt -fsS -D - -o /tmp/sent_spoof.html 'https://www.portal.edu.cn/?sent=1' | grep -Ei '^(HTTP/|X-Portal-(Node|DB):)'; echo spoof_banner=\$(grep -c '留言已提交' /tmp/sent_spoof.html || true); rm -f /tmp/sent_spoof.html"
+$spoofReq=@'
+set -eo pipefail; curl --cacert /home/ops/site.crt -fsSi 'https://www.portal.edu.cn/?sent=1' | awk '/^(HTTP\/|X-Portal-(Node|DB):)/ {print} /留言已提交/ {hits++} END {print "spoof_banner=" hits+0}'
+'@
 $spoof=Invoke-Lab 11 $spoofReq 'P09-P10/replication-entry.txt'
 if(-not ($spoof -match 'X-Portal-DB: replica') -or -not ($spoof -match 'spoof_banner=0')){throw 'Cookie-less /?sent=1 unexpectedly read primary or showed receipt'}
 $select="hostname; date -Is; sudo mysql --protocol=SOCKET --socket=/var/lib/mysql/mysql.sock -uroot -e `"SHOW REPLICA STATUS\\G; SELECT message FROM portal.feedback WHERE message='$tag';`""

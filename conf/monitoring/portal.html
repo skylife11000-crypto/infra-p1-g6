@@ -532,7 +532,11 @@ tbody th small { display: block; font-weight: 400; color: var(--muted); font-siz
   <details id="metric-source"><summary>Prometheus 原始实时采样（展开核对）</summary>
     <ul>
       {{ range query "portal_https_up{instance='192.168.100.11:9100'}" }}<li data-k="https" data-v="{{ .Value }}">https={{ .Value }}</li>{{ end }}
+      {{ range query "portal_https_probe_timestamp_seconds{instance='192.168.100.11:9100'}" }}<li data-k="probeTs" data-v="{{ .Value }}">probeTs={{ printf "%.0f" .Value }}</li>{{ end }}
       {{ range query "time() - portal_https_probe_timestamp_seconds{instance='192.168.100.11:9100'}" }}<li data-k="probeAge" data-v="{{ .Value }}">probeAge={{ printf "%.0f" .Value }}</li>{{ end }}
+      {{ range query "portal_dns01_chrony_local_source{instance='192.168.100.11:9100'}" }}<li data-k="dns01_local_src" data-v="{{ .Value }}">dns01_local_src={{ .Value }}</li>{{ end }}
+      {{ range query "portal_dns01_chrony_stratum{instance='192.168.100.11:9100'}" }}<li data-k="dns01_stratum" data-v="{{ .Value }}">dns01_stratum={{ printf "%.0f" .Value }}</li>{{ end }}
+      {{ range query "portal_dns01_chrony_leap_normal{instance='192.168.100.11:9100'}" }}<li data-k="dns01_leap_ok" data-v="{{ .Value }}">dns01_leap_ok={{ .Value }}</li>{{ end }}
       {{ range query "portal_https_latency_ms{instance='192.168.100.11:9100'}" }}<li data-k="latency" data-v="{{ .Value }}">latency={{ printf "%.1f" .Value }}</li>{{ end }}
       {{ range query "portal_vip_edge{instance='192.168.100.11:9100'}" }}<li data-k="vip_{{ .Labels.vip }}_{{ .Labels.edge }}" data-v="{{ .Value }}">vip_{{ .Labels.vip }}_{{ .Labels.edge }}={{ .Value }}</li>{{ end }}
       {{ range query "portal_lb_https_up{instance='192.168.100.11:9100'}" }}<li data-k="lb_{{ .Labels.node }}" data-v="{{ .Value }}">lb_{{ .Labels.node }}={{ .Value }}</li>{{ end }}
@@ -602,6 +606,7 @@ let events = [];
 let lastSuccessClock = nowClock();
 let refreshFailed = false;
 let skewStreak = 0;
+let lastSkewProbeTs = null;
 
 try {
   const saved = sessionStorage.getItem('portal-fault-events');
@@ -687,12 +692,16 @@ function unitState(m, host, unit) {
 function evaluateState(m) {
   // 1. Probe freshness & completeness FIRST
   const probeAge = m.get('probeAge');
+  const probeTs = m.get('probeTs');
   const httpsRaw = m.get('https');
   const probeMissing = (probeAge === undefined || httpsRaw === undefined);
   const probeStale = (!probeMissing && (probeAge > 25 || probeAge < -5));
   const probeValid = (!probeMissing && !probeStale);
+  const dns01LocalSrc = probeValid ? m.get('dns01_local_src') : undefined;
+  const dns01Stratum = probeValid ? m.get('dns01_stratum') : undefined;
+  const dns01LeapOk = probeValid ? m.get('dns01_leap_ok') : undefined;
 
-  // 2. Node scrape availability & 3-factor time sync
+  // 2. Node scrape availability & 3-factor time sync (real chronyc verification for DNS01 local source)
   let onlineCount = 0;
   const scrapeMissingNodes = [];
   const timeIssues = [];
@@ -715,6 +724,11 @@ function evaluateState(m) {
         timeState = 'bad';
         timeText = 'chronyd 离线';
         timeIssues.push(name + '(chronyd 离线)');
+      } else if (host === '11' && chUnit === 1 && dns01LocalSrc === 1 && dns01LeapOk === 1) {
+        // Verified via live chronyc tracking on DNS01 (Reference ID 7F7F0101, Leap Normal); preserves raw timex metric
+        timeState = 'good';
+        const stLabel = dns01Stratum ? ' S' + Math.round(dns01Stratum) : '';
+        timeText = '内网本地时源' + stLabel + '（未校准外部时间）';
       } else if (timex === 0) {
         timeState = 'warn';
         timeText = '运行中·未同步' + (offset !== undefined ? ' (' + Math.round(offset) + 'ms)' : '');
@@ -765,7 +779,16 @@ function evaluateState(m) {
   const w1Pct = (probeValid && wOk > 0 && rawW1Pct !== undefined) ? Math.round(rawW1Pct) : undefined;
   const w2Pct = (probeValid && wOk > 0 && rawW2Pct !== undefined) ? Math.round(rawW2Pct) : undefined;
   const singleSideObserved = (probeValid && w1Health === 1 && w2Health === 1 && wOk > 0 && !shareMissing && (w1Pct === 0 || w2Pct === 0));
-  skewStreak = singleSideObserved ? (skewStreak + 1) : 0;
+  if (!probeValid || !singleSideObserved) {
+    skewStreak = 0;
+    lastSkewProbeTs = null;
+  } else {
+    const sampleKey = probeTs !== undefined ? probeTs : ('no-ts-' + Date.now());
+    if (sampleKey !== lastSkewProbeTs) {
+      skewStreak += 1;
+      lastSkewProbeTs = sampleKey;
+    }
+  }
 
   const dns1Probe = probeValid ? m.get('dns_dns01') : undefined;
   const dns2Probe = probeValid ? m.get('dns_db02') : undefined;

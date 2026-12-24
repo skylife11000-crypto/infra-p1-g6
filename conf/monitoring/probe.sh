@@ -89,6 +89,21 @@ dns02_up=0
 if dig +time=1 +tries=1 +short www.portal.edu.cn @192.168.100.11 2>/dev/null | grep -qx '192.168.100.100'; then dns01_up=1; fi
 if dig +time=1 +tries=1 +short www.portal.edu.cn @192.168.100.42 2>/dev/null | grep -qx '192.168.100.100'; then dns02_up=1; fi
 
+# 7. DNS01 offline local NTP source verification (real chronyc tracking, never hardcoded)
+dns01_local_src=0
+dns01_stratum=0
+dns01_leap_ok=0
+if ch_out="$(chronyc tracking 2>/dev/null)"; then
+  ch_ref="$(printf '%s\n' "$ch_out" | awk -F':' '/^Reference ID/{gsub(/^[ \t]+/,"",$2); print $2; exit}')"
+  ch_str="$(printf '%s\n' "$ch_out" | awk -F':' '/^Stratum/{gsub(/[^0-9]/,"",$2); print $2; exit}')"
+  ch_leap="$(printf '%s\n' "$ch_out" | awk -F':' '/^Leap status/{gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}')"
+  [[ -n "$ch_str" ]] && dns01_stratum="$ch_str"
+  [[ "$ch_leap" == "Normal" ]] && dns01_leap_ok=1
+  if [[ "$ch_ref" == 7F7F0101* && "$dns01_stratum" -gt 0 && "$dns01_leap_ok" -eq 1 ]]; then
+    dns01_local_src=1
+  fi
+fi
+
 tmp="$(mktemp "$dir/.probe.XXXXXX")"
 cat > "$tmp" <<EOF
 # TYPE portal_https_up gauge
@@ -120,6 +135,12 @@ portal_db_route{route="unknown"} $db_unknown
 # TYPE portal_dns_up gauge
 portal_dns_up{node="dns01"} $dns01_up
 portal_dns_up{node="db02"} $dns02_up
+# TYPE portal_dns01_chrony_local_source gauge
+portal_dns01_chrony_local_source $dns01_local_src
+# TYPE portal_dns01_chrony_stratum gauge
+portal_dns01_chrony_stratum $dns01_stratum
+# TYPE portal_dns01_chrony_leap_normal gauge
+portal_dns01_chrony_leap_normal $dns01_leap_ok
 EOF
 chmod 0644 "$tmp"
 mv -f "$tmp" "$dir/portal_https.prom"
