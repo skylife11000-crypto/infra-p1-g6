@@ -5,7 +5,7 @@ ip="$(ip -o -4 addr show dev ens33 | awk 'NR==1 {split($4,a,"/"); print a[1]}')"
 zone="$(firewall-cmd --get-zone-of-interface=ens33)"
 if [[ "$zone" == 'no zone' || -z "$zone" ]]; then zone="$(firewall-cmd --get-default-zone)"; fi
 install -d -m 0755 /var/lib/portal-node-textfile
-printf "ARGS='--web.listen-address=%s:9100 --collector.textfile.directory=/var/lib/portal-node-textfile'\n" "$ip" > /etc/sysconfig/node_exporter
+printf "ARGS='--web.listen-address=%s:9100 --collector.textfile.directory=/var/lib/portal-node-textfile --collector.systemd --collector.systemd.unit-include=(nginx|php-fpm|keepalived|mysqld|named|chronyd)\\\\.service'\n" "$ip" > /etc/sysconfig/node_exporter
 restorecon /etc/sysconfig/node_exporter
 firewall-cmd --permanent --zone="$zone" --add-rich-rule='rule family="ipv4" source address="192.168.100.11/32" port port="9100" protocol="tcp" accept'
 if [[ "$ip" == 192.168.100.11 ]]; then
@@ -20,6 +20,8 @@ if [[ "$ip" == 192.168.100.11 ]]; then
     restorecon -RF /etc/prometheus /usr/share/prometheus/consoles /var/lib/prometheus /etc/default/prometheus /usr/local/sbin/portal-monitor-probe
     promtool check config /etc/prometheus/prometheus.yml
     firewall-cmd --permanent --zone="$zone" --add-rich-rule='rule family="ipv4" source address="192.168.100.1/32" port port="9090" protocol="tcp" accept'
+    firewall-cmd --permanent --zone="$zone" --add-rich-rule='rule family="ipv4" source address="192.168.100.21/32" port port="9090" protocol="tcp" accept'
+    firewall-cmd --permanent --zone="$zone" --add-rich-rule='rule family="ipv4" source address="192.168.100.22/32" port port="9090" protocol="tcp" accept'
     systemctl daemon-reload
     systemctl enable --now portal-monitor-probe.timer
     systemctl start portal-monitor-probe.service

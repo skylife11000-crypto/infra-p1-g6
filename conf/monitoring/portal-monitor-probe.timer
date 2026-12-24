@@ -1,9 +1,9 @@
 [Unit]
-Description=Probe portal HTTPS every ten seconds
+Description=Probe portal HTTPS and cluster fault telemetry every four seconds
 
 [Timer]
-OnBootSec=15s
-OnUnitActiveSec=10s
+OnBootSec=10s
+OnUnitActiveSec=4s
 AccuracySec=1s
 
 [Install]

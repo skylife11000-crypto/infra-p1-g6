@@ -2,257 +2,962 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>校园门户监控</title>
+<title>运行监控 · 校园门户</title>
 <script>
 try {
-  if (localStorage.getItem('portal-monitor-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+  const t = localStorage.getItem('portal-theme') || localStorage.getItem('portal-monitor-theme');
+  if (t === 'dark') document.documentElement.dataset.theme = 'dark';
 } catch {}
 </script>
 <style>
-:root { color-scheme: light; --page: #eef3f7; --surface: #fff; --ink: #163047; --muted: #4c6173; --line: #d9e4ec; --accent: #00675d; --good-bg: #e2f4ee; --bad: #a42438; --bad-bg: #fce9ed; --warn: #815300; --warn-bg: #fff0ce; font: 16px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
-:root[data-theme="dark"] { color-scheme: dark; --page: #101c27; --surface: #182b39; --ink: #edf4f7; --muted: #b8c9d4; --line: #364c5d; --accent: #91e2ce; --good-bg: #173b35; --bad: #ffb5bf; --bad-bg: #522b38; --warn: #ffdb96; --warn-bg: #493a23; }
+@view-transition { navigation: auto; }
+:root {
+  color-scheme: light;
+  --page: #edf2f7;
+  --surface: #ffffff;
+  --surface-alt: #f5f8fb;
+  --ink: #132a3e;
+  --muted: #51667a;
+  --line: #d6e2ec;
+  --accent: #00665e;
+  --accent-bright: #0ea58a;
+  --accent-glow: rgba(14, 165, 138, 0.24);
+  --wash: #e1f4ef;
+  --good: #047857;
+  --good-bg: #dcfce7;
+  --good-glow: rgba(16, 185, 129, 0.24);
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --warn-glow: rgba(245, 158, 11, 0.28);
+  --bad: #be123c;
+  --bad-bg: #ffe4e6;
+  --bad-glow: rgba(225, 29, 72, 0.28);
+  --blue: #2563eb;
+  --shadow: 0 10px 28px rgba(15, 37, 56, 0.06);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font: 15px/1.55 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1a25;
+  --surface: #162735;
+  --surface-alt: #1d3243;
+  --ink: #edf4f7;
+  --muted: #afc2cf;
+  --line: #2f4658;
+  --accent: #8be2d0;
+  --accent-bright: #2dd4bf;
+  --accent-glow: rgba(45, 212, 191, 0.28);
+  --wash: #143c39;
+  --good: #6ee7b7;
+  --good-bg: #114034;
+  --good-glow: rgba(52, 211, 153, 0.28);
+  --warn: #fcd34d;
+  --warn-bg: #4a3514;
+  --warn-glow: rgba(251, 191, 36, 0.28);
+  --bad: #fda4af;
+  --bad-bg: #4f1d2c;
+  --bad-glow: rgba(244, 63, 94, 0.30);
+  --blue: #60a5fa;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--page); color: var(--ink); }
-.banner { background: linear-gradient(115deg, #102941, #114851); color: #f5fcff; }
-.wrap { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
-.banner .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-block: 28px; }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.2; }
-h2 { font-size: 1.15rem; }
-.banner p { margin-top: 7px; color: #d4e7ef; }
-.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-button { font: inherit; font-size: .88rem; min-height: 42px; padding: 7px 12px; border: 1px solid #87aeb9; border-radius: 8px; background: #ffffff0d; color: #fff; cursor: pointer; }
-button:hover { background: #ffffff20; }
-button:disabled { opacity: .65; cursor: wait; }
-:focus-visible { outline: 3px solid #1c91da; outline-offset: 3px; }
-main.wrap { padding-block: 22px 32px; }
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.card, .panel, #metric-source { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 6px 22px #132c400c; }
-.card { min-width: 0; padding: 17px 20px; }
-.card h2 { font-size: .95rem; color: var(--muted); }
-.value { display: block; margin-top: 5px; font-weight: 750; font-size: clamp(1.25rem, 3vw, 1.8rem); }
-.subtext, .update, #metric-source { color: var(--muted); font-size: .87rem; }
-.update { min-height: 1.7rem; margin: 13px 2px 7px; overflow-wrap: anywhere; }
-.update[data-error="true"] { color: var(--bad); }
-.panel > h2 { margin: 16px 18px 4px; }
-.scroll-note { margin: 0 18px 11px; }
-.table-area { overflow: auto; border-radius: 0 0 14px 14px; }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 735px; }
-thead { background: var(--page); }
-th, td { text-align: left; padding: 9px 14px; border-top: 1px solid var(--line); }
-thead th { font-size: .86rem; color: var(--muted); }
-thead th:first-child { width: 24%; }
-thead th:nth-child(2) { width: 16%; }
-tbody th { font-size: .9rem; }
-tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: .77rem; }
-.status { display: inline-block; border-radius: 7px; font-weight: 700; padding: .16rem .48rem; font-size: .82rem; white-space: nowrap; }
-.good { color: var(--accent); } .status.good { background: var(--good-bg); }
-.bad { color: var(--bad); } .status.bad { background: var(--bad-bg); }
-.warn { color: var(--warn); } .status.warn { background: var(--warn-bg); }
-.muted { color: var(--muted); } .status.muted { background: var(--page); }
-.reading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; font-variant-numeric: tabular-nums; }
-.track { height: 6px; width: 55%; border-radius: 8px; background: var(--line); overflow: hidden; }
-.track span { display: block; height: 100%; background: var(--accent); }
-.track .warn { background: var(--warn); }
-.track .bad { background: var(--bad); }
-#metric-source { margin-top: 12px; padding: 12px 16px; overflow-wrap: anywhere; }
-summary { cursor: pointer; }
-#metric-source h2 { margin-top: 9px; font-size: .9rem; }
-#metric-source ul { margin-block: 4px 0; }
-@media (max-width: 660px) { .wrap { width: calc(100% - 28px); } .cards { grid-template-columns: 1fr; gap: 8px; } .card { padding: 12px 14px; } }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  transition: background-color .3s ease, color .3s ease;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid #188bdb; outline-offset: 3px; }
+
+@keyframes fadeRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  65% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+}
+@keyframes pulseRed {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.65); }
+  65% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+}
+@keyframes pulseAmber {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+  65% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+
+.shell { width: min(1220px, calc(100% - 40px)); margin-inline: auto; }
+
+/* Unified Portal Top Header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.top-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 14px; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; transition: transform .26s var(--ease); }
+.brand:hover { transform: scale(1.03); }
+.mark {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, #00665e, #0ea58a); color: #fff; font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 102, 94, 0.28);
+  transition: transform .28s var(--ease), box-shadow .28s ease;
+}
+.brand:hover .mark { transform: rotate(-4deg) scale(1.08); box-shadow: 0 6px 18px rgba(14, 165, 138, 0.42); }
+.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nav-links a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 10px; font-size: .9rem; font-weight: 600; color: var(--muted);
+  border: 1px solid transparent;
+  transition: transform .24s var(--ease), background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.nav-links a:hover {
+  transform: translateY(-2px) scale(1.045);
+  background: linear-gradient(135deg, var(--wash), color-mix(in srgb, var(--accent-bright) 18%, var(--surface)));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent-bright) 42%, transparent);
+  box-shadow: 0 6px 16px var(--accent-glow);
+}
+.nav-links a.is-current {
+  background: linear-gradient(135deg, var(--wash), color-mix(in srgb, var(--accent-bright) 18%, var(--wash)));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent-bright) 40%, transparent);
+}
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulseGreen 2.2s infinite; }
+
+.top-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 5px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-alt); color: var(--ink);
+  font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: transform .24s var(--ease), border-color .24s ease, background-color .24s ease, color .24s ease, box-shadow .24s ease;
+}
+.pill-btn:hover {
+  transform: translateY(-2px) scale(1.045);
+  border-color: var(--accent-bright);
+  background: var(--wash);
+  color: var(--accent);
+  box-shadow: 0 6px 14px var(--accent-glow);
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn:disabled { opacity: .6; cursor: wait; transform: none; }
+.oob-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 99px; font-size: .78rem; font-weight: 700;
+  background: var(--good-bg); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
+}
+
+/* Main Content */
+main.shell { flex: 1; padding-block: 20px 36px; }
+main.shell > * { animation: fadeRise .44s var(--ease) both; }
+main.shell > *:nth-child(2) { animation-delay: .05s; }
+main.shell > *:nth-child(3) { animation-delay: .10s; }
+main.shell > *:nth-child(4) { animation-delay: .15s; }
+
+/* Fault-Impact Summary Banner */
+.impact-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 15px 20px; border-radius: 16px; margin-bottom: 18px;
+  background: linear-gradient(120deg, #0f2740 0%, #0b4c57 65%, #0b6360 100%);
+  color: #f3fcff; box-shadow: var(--shadow);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.impact-banner[data-level="warn"] {
+  background: linear-gradient(120deg, #451a03 0%, #92400e 60%, #b45309 100%);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 12px 28px var(--warn-glow);
+}
+.impact-banner[data-level="bad"] {
+  background: linear-gradient(120deg, #4c0519 0%, #881337 60%, #be123c 100%);
+  border-color: rgba(251, 113, 133, 0.6);
+  box-shadow: 0 12px 28px var(--bad-glow);
+}
+.impact-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px; }
+.impact-indicator { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; background: #4ade80; animation: pulseGreen 2s infinite; }
+.impact-banner[data-level="warn"] .impact-indicator { background: #fbbf24; animation: pulseAmber 1.5s infinite; }
+.impact-banner[data-level="bad"] .impact-indicator { background: #fb7185; animation: pulseRed 1.2s infinite; }
+.impact-title { font-weight: 700; font-size: 1.02rem; }
+.impact-sub { font-size: .84rem; opacity: .9; margin-top: 2px; }
+.impact-meta { display: flex; align-items: center; gap: 10px; font-size: .82rem; opacity: .92; flex-wrap: wrap; }
+
+/* 4 Real-Time Gauge Cards with hover color-bloom & scale */
+.gauge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
+.gauge-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: 16px 18px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  transition: transform .3s var(--ease), border-color .3s ease, box-shadow .3s ease;
+}
+.gauge-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: linear-gradient(135deg, rgba(14, 165, 138, 0.14), rgba(59, 130, 246, 0.10));
+  transition: opacity .3s ease;
+}
+.gauge-card[data-state="warn"]::before { background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(234, 88, 12, 0.10)); }
+.gauge-card[data-state="bad"]::before { background: linear-gradient(135deg, rgba(225, 29, 72, 0.18), rgba(190, 18, 60, 0.10)); }
+.gauge-card:hover {
+  transform: translateY(-5px) scale(1.028);
+  border-color: var(--accent-bright);
+  box-shadow: 0 14px 30px var(--accent-glow);
+}
+.gauge-card[data-state="warn"]:hover { border-color: #f59e0b; box-shadow: 0 14px 30px var(--warn-glow); }
+.gauge-card[data-state="bad"]:hover { border-color: #e11d48; box-shadow: 0 14px 30px var(--bad-glow); }
+.gauge-card:hover::before { opacity: 1; }
+
+.gauge-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gauge-head h2 { margin: 0; font-size: .88rem; color: var(--muted); font-weight: 700; }
+.gauge-body { display: flex; align-items: center; gap: 14px; }
+.ring-svg { width: 78px; height: 78px; flex-shrink: 0; }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 8; }
+.ring-fg { fill: none; stroke-width: 8; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .75s var(--ease), stroke .35s ease; }
+.ring-text { font-size: 16px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.gauge-info { flex: 1; min-width: 0; }
+.gauge-val { font-size: 1.06rem; font-weight: 800; line-height: 1.28; white-space: nowrap; }
+.gauge-sub { font-size: .8rem; color: var(--muted); margin-top: 3px; }
+.sparkline-svg { width: 100%; height: 34px; display: block; margin-top: 4px; }
+
+/* VIP & DB Dual Pills inside Gauge Cards */
+.mini-rows { display: flex; flex-direction: column; gap: 8px; }
+.mini-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--line);
+  font-size: .82rem; font-weight: 600;
+}
+.mini-row code { font-family: Consolas, monospace; font-size: .82rem; color: var(--muted); }
+
+/* Status Badges */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.badge.good { background: var(--good-bg); color: var(--good); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.badge.muted { background: var(--surface-alt); color: var(--muted); }
+.good-txt { color: var(--good); }
+.warn-txt { color: var(--warn); }
+.bad-txt { color: var(--bad); }
+
+/* Panels */
+.panel {
+  padding: 18px 20px; border-radius: 18px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 18px;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.panel-head h2 { margin: 0; font-size: 1.05rem; }
+.panel-note { margin: 0; font-size: .82rem; color: var(--muted); }
+
+/* 4-Tier Live Fault-Impact Topology */
+.topo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; position: relative; }
+.topo-col {
+  padding: 12px; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.topo-col-title {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .8rem; font-weight: 700; color: var(--muted); padding-bottom: 6px; border-bottom: 1px dashed var(--line);
+}
+.topo-node {
+  position: relative; padding: 11px 12px; border-radius: 12px;
+  background: var(--surface); border: 1.5px solid var(--line);
+  transition: transform .26s var(--ease), border-color .26s ease, box-shadow .26s ease, background-color .26s ease;
+}
+.topo-node:hover {
+  transform: translateY(-3px) scale(1.03);
+  border-color: var(--accent-bright);
+  box-shadow: 0 10px 22px var(--accent-glow);
+}
+.topo-node[data-state="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.topo-node[data-state="warn"] { border-color: #f59e0b; background: color-mix(in srgb, var(--warn-bg) 35%, var(--surface)); box-shadow: 0 0 0 2px var(--warn-glow); }
+.topo-node[data-state="bad"] { border-color: #e11d48; background: color-mix(in srgb, var(--bad-bg) 45%, var(--surface)); box-shadow: 0 0 0 2px var(--bad-glow); }
+.topo-node-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.topo-node strong { font-size: .9rem; }
+.topo-node small { display: block; color: var(--muted); font-size: .76rem; margin-top: 2px; }
+.topo-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.mini-bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 7px; }
+.mini-bar span { display: block; height: 100%; background: linear-gradient(90deg, #0ea58a, #2563eb); transition: width .6s var(--ease); }
+
+/* Two-Column Lower Section: Event Stream + Resource Matrix */
+.lower-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.48fr); gap: 18px; align-items: start; }
+.event-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 365px; overflow-y: auto; }
+.event-item {
+  padding: 9px 12px; border-radius: 11px; background: var(--surface-alt); border-left: 4px solid var(--accent-bright);
+  font-size: .83rem; animation: fadeRise .3s var(--ease);
+}
+.event-item[data-level="warn"] { border-left-color: #f59e0b; background: color-mix(in srgb, var(--warn-bg) 30%, var(--surface-alt)); }
+.event-item[data-level="bad"] { border-left-color: #e11d48; background: color-mix(in srgb, var(--bad-bg) 35%, var(--surface-alt)); }
+.event-item[data-level="good"] { border-left-color: #10b981; }
+.event-time { font-family: Consolas, monospace; font-size: .76rem; color: var(--muted); margin-right: 6px; }
+
+/* Resource Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: .82rem; }
+th, td { text-align: left; padding: 7px 9px; border-top: 1px solid var(--line); }
+thead th { font-size: .79rem; color: var(--muted); background: var(--surface-alt); border-top: 0; }
+tbody tr { transition: background-color .18s ease; }
+tbody tr:hover { background: color-mix(in srgb, var(--wash) 45%, var(--surface)); }
+tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; }
+.reading { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-variant-numeric: tabular-nums; }
+.track { height: 6px; width: 48%; border-radius: 8px; background: var(--line); overflow: hidden; }
+.track span { display: block; height: 100%; background: var(--accent-bright); transition: width .5s var(--ease); }
+.track .warn { background: #f59e0b; }
+.track .bad { background: #e11d48; }
+
+#metric-source { margin-top: 6px; padding: 11px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+#metric-source summary { cursor: pointer; font-weight: 600; }
+#metric-source ul { margin: 4px 0 8px; padding-left: 18px; }
+
+.site-footer { border-top: 1px solid var(--line); background: var(--surface); padding: 14px 0; font-size: .82rem; color: var(--muted); }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 1080px) { .gauge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .topo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lower-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .shell { width: calc(100% - 24px); } .gauge-grid, .topo-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
-<header class="banner"><div class="wrap">
-<div><h1>校园门户监控</h1><p>HTTPS 探测与七节点运行状态</p></div>
-<div class="controls" id="controls" hidden><button id="refresh" type="button">立即刷新</button><button id="pause" type="button">暂停自动刷新</button><button id="theme" type="button">深色模式</button></div>
+<header class="top"><div class="shell top-inner">
+  <a class="brand" id="nav-brand" href="/"><span class="mark" aria-hidden="true">校</span><span>校园门户</span></a>
+  <nav class="nav-links" aria-label="主导航">
+    <a id="nav-home" href="/">首页</a>
+    <a id="nav-notices" href="/?page=notices">通知公告</a>
+    <a id="nav-feedback" href="/?page=feedback">意见反馈</a>
+    <a id="nav-help" href="/?page=help">帮助与状态</a>
+    <a id="nav-monitor" href="/monitor/" class="is-current" aria-current="page"><span class="live-dot" aria-hidden="true"></span>运行监控</a>
+  </nav>
+  <div class="top-tools">
+    <span class="oob-badge" id="oob-badge" hidden>带外独立通道 · 抗入口故障</span>
+    <a class="pill-btn" id="oob-link" href="http://192.168.100.11:9090/consoles/portal.html" target="_blank" rel="noopener">带外直连 :9090 ↗</a>
+    <button class="pill-btn" id="refresh" type="button">立即刷新</button>
+    <button class="pill-btn" id="pause" type="button">暂停刷新</button>
+    <button class="pill-btn" id="theme" type="button">深色模式</button>
+  </div>
 </div></header>
-<main class="wrap">
-<div id="dashboard" hidden>
-<div class="cards">
-<section class="card"><h2>HTTPS 探测</h2><strong class="value" id="https"></strong><p class="subtext" id="probe-time"></p></section>
-<section class="card"><h2>在线节点</h2><strong class="value" id="online"></strong><p class="subtext" id="node-summary"></p></section>
-<section class="card"><h2>最高资源占用</h2><strong class="value" id="peak"></strong><p class="subtext" id="peak-detail"></p></section>
-</div>
-<p class="update" id="update" role="status"></p>
-<section class="panel" aria-labelledby="node-heading"><h2 id="node-heading">节点明细</h2>
-<p class="subtext scroll-note" id="table-note">CPU 为近 1 分钟平均值，磁盘为根文件系统。窄屏可横向滚动。</p>
-<div class="table-area" tabindex="0" role="region" aria-labelledby="node-heading" aria-describedby="table-note"><table>
-<thead><tr><th scope="col">节点</th><th scope="col">采集状态</th><th scope="col">CPU</th><th scope="col">内存</th><th scope="col">磁盘</th></tr></thead><tbody id="nodes"></tbody>
-</table></div></section>
-</div>
-<details id="metric-source" open><summary>Prometheus 原始采样</summary>
-<h2>HTTPS 探测（1 正常，0 失败）</h2><ul>
-{{ range query "portal_https_up{instance='192.168.100.11:9100'}" }}<li data-metric="https" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Value }}</li>{{ end }}
-{{ range query "time() - portal_https_probe_timestamp_seconds{instance='192.168.100.11:9100'}" }}<li data-metric="probeAge" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">距最近一次探测 {{ printf "%.0f" .Value }} 秒</li>{{ end }}
-</ul><h2>节点采集（1 在线，0 离线）</h2><ul>
-{{ range query "up{job='nodes'}" }}<li data-metric="up" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ .Value }}</li>{{ end }}
-{{ range query "time() - timestamp(up{job='nodes'})" }}<li data-metric="age" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：距最近一次采集 {{ printf "%.0f" .Value }} 秒</li>{{ end }}
-</ul><h2>CPU</h2><ul>
-{{ range query "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode='idle'}[1m])))" }}<li data-metric="cpu" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
-</ul><h2>内存</h2><ul>
-{{ range query "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)" }}<li data-metric="memory" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
-</ul><h2>根文件系统</h2><ul>
-{{ range query "100 * (1 - node_filesystem_avail_bytes{mountpoint='/'} / node_filesystem_size_bytes{mountpoint='/'})" }}<li data-metric="disk" data-instance="{{ .Labels.instance }}" data-value="{{ .Value }}">{{ .Labels.instance }}：{{ printf "%.1f" .Value }}%</li>{{ end }}
-</ul></details>
+
+<main class="shell">
+  <section class="impact-banner" id="impact-banner" data-level="good" role="status">
+    <div class="impact-left">
+      <span class="impact-indicator" aria-hidden="true"></span>
+      <div>
+        <div class="impact-title" id="impact-title">正在加载七节点全链路实时指标…</div>
+        <div class="impact-sub" id="impact-sub">采集频率：Prometheus 5 秒抓取 · 业务探针 4 秒更新 · 页面 3 秒自动刷新</div>
+      </div>
+    </div>
+    <div class="impact-meta">
+      <span id="update-time">等待采样…</span>
+    </div>
+  </section>
+
+  <!-- 4 Real-Time Fault-Impact SVG Gauges -->
+  <section class="gauge-grid" aria-label="核心实时仪表盘">
+    <article class="gauge-card" id="card-https" data-state="good">
+      <div class="gauge-head">
+        <h2>入口 HTTPS 可用率与延迟</h2>
+        <span class="badge good" id="https-badge">探测中</span>
+      </div>
+      <div class="gauge-body">
+        <svg class="ring-svg" viewBox="0 0 88 88" aria-hidden="true">
+          <circle class="ring-bg" cx="44" cy="44" r="35"/>
+          <circle class="ring-fg" id="ring-https" cx="44" cy="44" r="35" stroke="#10b981" stroke-dasharray="219.9" stroke-dashoffset="0"/>
+          <text class="ring-text" id="ring-https-txt" x="44" y="44">100%</text>
+        </svg>
+        <div class="gauge-info">
+          <div class="gauge-val" id="https-ms">— ms</div>
+          <div class="gauge-sub" id="probe-age">等待探测…</div>
+          <svg class="sparkline-svg" id="sparkline" viewBox="0 0 180 34" preserveAspectRatio="none" aria-label="响应延迟趋势">
+            <polyline id="spark-line" fill="none" stroke="#0ea58a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,24 180,24"/>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <article class="gauge-card" id="card-vip" data-state="good">
+      <div class="gauge-head">
+        <h2>VIP 归属与双活入口</h2>
+        <span class="badge good" id="vip-badge">主备正常</span>
+      </div>
+      <div class="mini-rows">
+        <div class="mini-row">
+          <span>主入口 <code>.100</code></span>
+          <span class="badge good" id="vip100-owner">LB01</span>
+        </div>
+        <div class="mini-row">
+          <span>双活入口 <code>.101</code></span>
+          <span class="badge good" id="vip101-owner">LB02</span>
+        </div>
+      </div>
+      <div class="gauge-sub" id="vip-desc">www → .100 (LB01) · dual → .100/.101</div>
+    </article>
+
+    <article class="gauge-card" id="card-web" data-state="good">
+      <div class="gauge-head">
+        <h2>Web 实时流量分担</h2>
+        <span class="badge good" id="web-ok-badge">6/6 无 502</span>
+      </div>
+      <div class="gauge-body">
+        <svg class="ring-svg" viewBox="0 0 88 88" aria-hidden="true">
+          <circle class="ring-bg" cx="44" cy="44" r="35"/>
+          <circle class="ring-fg" id="ring-w2" cx="44" cy="44" r="35" stroke="#3b82f6" stroke-dasharray="219.9" stroke-dashoffset="0"/>
+          <circle class="ring-fg" id="ring-w1" cx="44" cy="44" r="35" stroke="#0ea58a" stroke-dasharray="219.9" stroke-dashoffset="110"/>
+          <text class="ring-text" id="ring-web-txt" x="44" y="44">50/50</text>
+        </svg>
+        <div class="gauge-info">
+          <div class="gauge-val" id="web-share-val">W1 50% · W2 50%</div>
+          <div class="gauge-sub" id="web-share-sub">双后端均衡承载动态请求</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="gauge-card" id="card-db" data-state="good">
+      <div class="gauge-head">
+        <h2>MySQL 读写路径与主从</h2>
+        <span class="badge good" id="db-badge">读写分离</span>
+      </div>
+      <div class="mini-rows">
+        <div class="mini-row">
+          <span>公告读路径</span>
+          <span class="badge good" id="db-read-badge">从库 replica</span>
+        </div>
+        <div class="mini-row">
+          <span>反馈写路径</span>
+          <span class="badge good" id="db-write-badge">主库 db01 可写</span>
+        </div>
+      </div>
+      <div class="gauge-sub" id="db-desc">DB01 (.41) 主库 · DB02 (.42) 从库</div>
+    </article>
+  </section>
+
+  <!-- 4-Tier Live Fault-Impact Architecture Topology -->
+  <section class="panel" aria-labelledby="topo-heading">
+    <div class="panel-head">
+      <h2 id="topo-heading">四层全链路故障影响实时拓扑（DNS → 双活 LB → Web 应用 → MySQL 主从）</h2>
+      <p class="panel-note">任意节点服务停止后 4–5 秒内自动标红，并高亮接管节点与路径变化</p>
+    </div>
+    <div class="topo-grid">
+      <div class="topo-col">
+        <div class="topo-col-title"><span>① 域名解析层 (DNS)</span><span>主/备</span></div>
+        <div class="topo-node" id="node-dns01" data-state="good">
+          <div class="topo-node-top"><strong>dns01 · 主 DNS</strong><span class="badge good" id="st-dns01">在线</span></div>
+          <small>192.168.100.11 · named / chronyd</small>
+          <div class="topo-tags"><span class="badge muted" id="tag-dns01">解析正常</span></div>
+        </div>
+        <div class="topo-node" id="node-dns02" data-state="good">
+          <div class="topo-node-top"><strong>db02 · 备 DNS</strong><span class="badge good" id="st-dns02">在线</span></div>
+          <small>192.168.100.42 · named 区域同步</small>
+          <div class="topo-tags"><span class="badge muted" id="tag-dns02">备援就绪</span></div>
+        </div>
+      </div>
+
+      <div class="topo-col">
+        <div class="topo-col-title"><span>② 入口双活层 (LB)</span><span>VIP .100/.101</span></div>
+        <div class="topo-node" id="node-lb01" data-state="good">
+          <div class="topo-node-top"><strong>lb01 · 主入口</strong><span class="badge good" id="st-lb01">在线</span></div>
+          <small>192.168.100.21 · keepalived / nginx</small>
+          <div class="topo-tags" id="tags-lb01"></div>
+        </div>
+        <div class="topo-node" id="node-lb02" data-state="good">
+          <div class="topo-node-top"><strong>lb02 · 备/双活入口</strong><span class="badge good" id="st-lb02">在线</span></div>
+          <small>192.168.100.22 · keepalived / nginx</small>
+          <div class="topo-tags" id="tags-lb02"></div>
+        </div>
+      </div>
+
+      <div class="topo-col">
+        <div class="topo-col-title"><span>③ 应用服务层 (Web)</span><span>轮询 + 摘除</span></div>
+        <div class="topo-node" id="node-web01" data-state="good">
+          <div class="topo-node-top"><strong>web01 · 应用节点 1</strong><span class="badge good" id="st-web01">在线</span></div>
+          <small>192.168.100.31 · nginx / php-fpm</small>
+          <div class="mini-bar"><span id="bar-web01" style="width:50%"></span></div>
+          <div class="topo-tags"><span class="badge muted" id="tag-web01">分担 50%</span></div>
+        </div>
+        <div class="topo-node" id="node-web02" data-state="good">
+          <div class="topo-node-top"><strong>web02 · 应用节点 2</strong><span class="badge good" id="st-web02">在线</span></div>
+          <small>192.168.100.32 · nginx / php-fpm</small>
+          <div class="mini-bar"><span id="bar-web02" style="width:50%"></span></div>
+          <div class="topo-tags"><span class="badge muted" id="tag-web02">分担 50%</span></div>
+        </div>
+      </div>
+
+      <div class="topo-col">
+        <div class="topo-col-title"><span>④ 数据持久层 (DB)</span><span>主写从读</span></div>
+        <div class="topo-node" id="node-db01" data-state="good">
+          <div class="topo-node-top"><strong>db01 · MySQL 主库</strong><span class="badge good" id="st-db01">在线</span></div>
+          <small>192.168.100.41 · mysqld / 定时备份</small>
+          <div class="topo-tags"><span class="badge muted" id="tag-db01">承载写入</span></div>
+        </div>
+        <div class="topo-node" id="node-db02" data-state="good">
+          <div class="topo-node-top"><strong>db02 · MySQL 从库</strong><span class="badge good" id="st-db02">在线</span></div>
+          <small>192.168.100.42 · mysqld 只读复制</small>
+          <div class="topo-tags"><span class="badge muted" id="tag-db02">承载公告读</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lower Grid: Event Stream + 7-Node Resource & Chronyd Matrix -->
+  <div class="lower-grid">
+    <section class="panel" aria-labelledby="events-heading">
+      <div class="panel-head">
+        <h2 id="events-heading">故障变化与切换事件流</h2>
+        <button class="pill-btn" id="clear-events" type="button" style="min-height:30px;padding:3px 10px;font-size:.76rem">清空记录</button>
+      </div>
+      <ul class="event-list" id="event-list"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="matrix-heading">
+      <div class="panel-head">
+        <h2 id="matrix-heading">七节点资源与时间同步明细</h2>
+        <p class="panel-note" id="matrix-summary">在线 7 / 7</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>节点</th><th>采集</th><th>时间同步 (chronyd)</th><th>CPU</th><th>内存</th><th>磁盘</th></tr></thead>
+          <tbody id="nodes"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Embedded Prometheus Console Raw Data Source (Refreshed via same-origin fetch) -->
+  <details id="metric-source"><summary>Prometheus 原始实时采样（展开核对）</summary>
+    <ul>
+      {{ range query "portal_https_up{instance='192.168.100.11:9100'}" }}<li data-k="https" data-v="{{ .Value }}">https={{ .Value }}</li>{{ end }}
+      {{ range query "time() - portal_https_probe_timestamp_seconds{instance='192.168.100.11:9100'}" }}<li data-k="probeAge" data-v="{{ .Value }}">probeAge={{ printf "%.0f" .Value }}</li>{{ end }}
+      {{ range query "portal_https_latency_ms{instance='192.168.100.11:9100'}" }}<li data-k="latency" data-v="{{ .Value }}">latency={{ printf "%.1f" .Value }}</li>{{ end }}
+      {{ range query "portal_vip_edge{instance='192.168.100.11:9100'}" }}<li data-k="vip_{{ .Labels.vip }}_{{ .Labels.edge }}" data-v="{{ .Value }}">vip_{{ .Labels.vip }}_{{ .Labels.edge }}={{ .Value }}</li>{{ end }}
+      {{ range query "portal_lb_https_up{instance='192.168.100.11:9100'}" }}<li data-k="lb_{{ .Labels.node }}" data-v="{{ .Value }}">lb_{{ .Labels.node }}={{ .Value }}</li>{{ end }}
+      {{ range query "portal_web_health{instance='192.168.100.11:9100'}" }}<li data-k="web_{{ .Labels.node }}" data-v="{{ .Value }}">web_{{ .Labels.node }}={{ .Value }}</li>{{ end }}
+      {{ range query "portal_web_share_pct{instance='192.168.100.11:9100'}" }}<li data-k="share_{{ .Labels.node }}" data-v="{{ .Value }}">share_{{ .Labels.node }}={{ printf "%.1f" .Value }}</li>{{ end }}
+      {{ range query "portal_web_probe_ok{instance='192.168.100.11:9100'}" }}<li data-k="webOk" data-v="{{ .Value }}">webOk={{ .Value }}</li>{{ end }}
+      {{ range query "portal_db_route{instance='192.168.100.11:9100'}" }}<li data-k="route_{{ .Labels.route }}" data-v="{{ .Value }}">route_{{ .Labels.route }}={{ .Value }}</li>{{ end }}
+      {{ range query "portal_dns_up{instance='192.168.100.11:9100'}" }}<li data-k="dns_{{ .Labels.node }}" data-v="{{ .Value }}">dns_{{ .Labels.node }}={{ .Value }}</li>{{ end }}
+      {{ range query "up{job='nodes'}" }}<li data-k="up/{{ .Labels.instance }}" data-v="{{ .Value }}">up/{{ .Labels.instance }}={{ .Value }}</li>{{ end }}
+      {{ range query "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode='idle'}[1m])))" }}<li data-k="cpu/{{ .Labels.instance }}" data-v="{{ .Value }}">cpu/{{ .Labels.instance }}={{ printf "%.1f" .Value }}</li>{{ end }}
+      {{ range query "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)" }}<li data-k="mem/{{ .Labels.instance }}" data-v="{{ .Value }}">mem/{{ .Labels.instance }}={{ printf "%.1f" .Value }}</li>{{ end }}
+      {{ range query "100 * (1 - node_filesystem_avail_bytes{mountpoint='/'} / node_filesystem_size_bytes{mountpoint='/'})" }}<li data-k="disk/{{ .Labels.instance }}" data-v="{{ .Value }}">disk/{{ .Labels.instance }}={{ printf "%.1f" .Value }}</li>{{ end }}
+      {{ range query "node_systemd_unit_state{state='active'}" }}<li data-k="unit/{{ .Labels.instance }}/{{ .Labels.name }}" data-v="{{ .Value }}">unit/{{ .Labels.instance }}/{{ .Labels.name }}={{ .Value }}</li>{{ end }}
+      {{ range query "node_timex_sync_status" }}<li data-k="timex/{{ .Labels.instance }}" data-v="{{ .Value }}">timex/{{ .Labels.instance }}={{ .Value }}</li>{{ end }}
+      {{ range query "abs(node_timex_offset_seconds) * 1000" }}<li data-k="offset/{{ .Labels.instance }}" data-v="{{ .Value }}">offset/{{ .Labels.instance }}={{ printf "%.2f" .Value }}</li>{{ end }}
+    </ul>
+  </details>
 </main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <span>校园门户 · 七节点高可用实时监控与故障影响观测台</span>
+    <span id="footer-mode">统一入口模式（/monitor/）</span>
+  </div>
+</footer>
+
 <script>
 'use strict';
 
-const inventory = [
-  ['11', 'DNS 及监控', 'dns01'], ['21', '负载均衡', 'lb01'], ['22', '负载均衡', 'lb02'],
-  ['31', 'Web', 'web01'], ['32', 'Web', 'web02'], ['41', '数据库', 'db01'], ['42', '数据库', 'db02']
-];
-const resources = [['cpu', 'CPU'], ['memory', '内存'], ['disk', '磁盘']];
-const labels = { up: '在线', down: '离线', missing: '无数据', stale: '数据过期' };
-const colors = { up: 'good', down: 'bad', missing: 'muted', stale: 'warn' };
-const refreshButton = document.querySelector('#refresh');
-const pauseButton = document.querySelector('#pause');
-const themeButton = document.querySelector('#theme');
-const source = document.querySelector('#metric-source');
-const update = document.querySelector('#update');
-let paused = false;
-let refreshing = false;
-let lastUpdated = 0;
-let refreshFailed = false;
-
-function render(raw) {
-  const metrics = new Map();
-  for (const sample of raw.querySelectorAll('[data-metric][data-instance][data-value]')) {
-    const value = Number(sample.dataset.value);
-    if (Number.isFinite(value)) metrics.set(sample.dataset.metric + '/' + sample.dataset.instance, value);
-  }
-  const probe = metrics.get('https/192.168.100.11:9100');
-  const probeAge = metrics.get('probeAge/192.168.100.11:9100');
-  const probeState = probeAge > 35 ? 'stale' :
-    probeAge === undefined || probeAge < -5 ? 'missing' :
-    probe === 1 ? 'up' : probe === 0 ? 'down' : 'missing';
-  const https = document.querySelector('#https');
-  https.textContent = ({ up: '正常', down: '探测失败', stale: '数据过期', missing: '无数据' })[probeState];
-  https.className = 'value ' + colors[probeState];
-  document.querySelector('#probe-time').textContent = probeAge !== undefined && probeAge >= -5
-    ? '采样距响应 ' + Math.max(0, Math.round(probeAge)) + ' 秒' : '暂无有效探测时间';
-
-  const rows = document.createDocumentFragment();
-  const totals = { up: 0, down: 0, missing: 0, stale: 0 };
-  let peak = null;
-  for (const [host, role, name] of inventory) {
-    const instance = '192.168.100.' + host + ':9100';
-    const up = metrics.get('up/' + instance);
-    const age = metrics.get('age/' + instance);
-    const state = age > 20 ? 'stale' : age === undefined ? 'missing' :
-      up === 1 ? 'up' : up === 0 ? 'down' : 'missing';
-    totals[state] += 1;
-
-    const row = document.createElement('tr');
-    const heading = document.createElement('th');
-    heading.scope = 'row';
-    heading.textContent = name + ' · ' + role;
-    const address = document.createElement('small');
-    address.textContent = instance;
-    heading.append(address);
-    row.append(heading);
-
-    const badge = document.createElement('span');
-    badge.className = 'status ' + colors[state];
-    badge.textContent = labels[state];
-    row.insertCell().append(badge);
-
-    for (const [key, label] of resources) {
-      const cell = row.insertCell();
-      const value = metrics.get(key + '/' + instance);
-      if (state !== 'up' || value === undefined || value < 0 || value > 100) {
-        cell.textContent = '—';
-        cell.className = 'muted';
-        continue;
-      }
-      const reading = document.createElement('span');
-      reading.className = 'reading';
-      reading.textContent = value.toFixed(1) + '%';
-      const track = document.createElement('span');
-      track.className = 'track';
-      track.setAttribute('aria-hidden', 'true');
-      const fill = document.createElement('span');
-      fill.className = value >= 90 ? 'bad' : value >= 80 ? 'warn' : '';
-      fill.style.width = value + '%';
-      track.append(fill);
-      reading.append(track);
-      cell.append(reading);
-      if (!peak || value > peak.value) peak = { value, label, name };
-    }
-    rows.append(row);
-  }
-  document.querySelector('#nodes').replaceChildren(rows);
-  document.querySelector('#online').textContent = totals.up + ' / ' + inventory.length;
-  document.querySelector('#node-summary').textContent =
-    '离线 ' + totals.down + ' · 无数据 ' + totals.missing + ' · 过期 ' + totals.stale;
-  document.querySelector('#peak').textContent = peak ? peak.value.toFixed(1) + '%' : '—';
-  document.querySelector('#peak-detail').textContent = peak ? peak.name + ' · ' + peak.label : '暂无有效资源采样';
+// Dual-channel mode detection (unified https://www.portal.edu.cn/monitor/ vs out-of-band :9090)
+const isOOB = location.port === '9090' || location.pathname.includes('/consoles/');
+if (isOOB) {
+  const origin = 'https://www.portal.edu.cn';
+  document.querySelector('#nav-brand').href = origin + '/';
+  document.querySelector('#nav-home').href = origin + '/';
+  document.querySelector('#nav-notices').href = origin + '/?page=notices';
+  document.querySelector('#nav-feedback').href = origin + '/?page=feedback';
+  document.querySelector('#nav-help').href = origin + '/?page=help';
+  document.querySelector('#nav-monitor').href = location.pathname;
+  document.querySelector('#oob-badge').hidden = false;
+  document.querySelector('#oob-link').hidden = true;
+  document.querySelector('#footer-mode').textContent = '带外直连模式（192.168.100.11:9090 · 独立于入口故障）';
 }
 
-function showUpdate() {
-  const time = new Date(lastUpdated).toLocaleTimeString('zh-CN', { hour12: false });
-  update.textContent = (refreshFailed ? '刷新失败，当前为上次采样。' : '') +
-    '页面最近更新 ' + time + (paused ? ' · 已暂停' : ' · 每 15 秒自动刷新');
-  update.dataset.error = String(refreshFailed);
+const inventory = [
+  ['11', 'DNS 及监控', 'dns01'],
+  ['21', '主负载均衡', 'lb01'],
+  ['22', '双活负载均衡', 'lb02'],
+  ['31', 'Web 应用 1', 'web01'],
+  ['32', 'Web 应用 2', 'web02'],
+  ['41', 'MySQL 主库', 'db01'],
+  ['42', 'MySQL 从库 / 备DNS', 'db02']
+];
+
+const source = document.querySelector('#metric-source');
+const refreshBtn = document.querySelector('#refresh');
+const pauseBtn = document.querySelector('#pause');
+const themeBtn = document.querySelector('#theme');
+const eventListEl = document.querySelector('#event-list');
+const CIRC = 219.91;
+
+let paused = false;
+let refreshing = false;
+let latencyHistory = [];
+let prevSnap = null;
+let events = [];
+
+try {
+  const saved = sessionStorage.getItem('portal-fault-events');
+  if (saved) events = JSON.parse(saved);
+} catch {}
+
+function nowClock() {
+  return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+}
+
+function addEvent(level, text) {
+  events.unshift({ time: nowClock(), level, text });
+  if (events.length > 30) events = events.slice(0, 30);
+  try { sessionStorage.setItem('portal-fault-events', JSON.stringify(events)); } catch {}
+  renderEvents();
+}
+
+function renderEvents() {
+  if (!events.length) {
+    eventListEl.innerHTML = '<li class="event-item" data-level="good"><span class="event-time">' + nowClock() + '</span>监控会话已启动：当前全链路状态平稳，触发任意故障后将自动记录切换轨迹。</li>';
+    return;
+  }
+  eventListEl.replaceChildren(...events.map((ev) => {
+    const li = document.createElement('li');
+    li.className = 'event-item';
+    li.dataset.level = ev.level;
+    const t = document.createElement('span');
+    t.className = 'event-time';
+    t.textContent = ev.time;
+    li.append(t, document.createTextNode(ev.text));
+    return li;
+  }));
+}
+
+function setNode(id, state, badgeText, tags) {
+  const el = document.querySelector('#node-' + id);
+  const st = document.querySelector('#st-' + id);
+  if (el) el.dataset.state = state;
+  if (st) { st.className = 'badge ' + state; st.textContent = badgeText; }
+  if (tags !== undefined) {
+    const box = document.querySelector('#tags-' + id);
+    if (box) {
+      box.replaceChildren(...tags.map(([cls, txt]) => {
+        const s = document.createElement('span');
+        s.className = 'badge ' + cls;
+        s.textContent = txt;
+        return s;
+      }));
+    }
+  }
+}
+
+function updateSparkline(ms) {
+  if (Number.isFinite(ms) && ms > 0) {
+    latencyHistory.push(ms);
+    if (latencyHistory.length > 20) latencyHistory.shift();
+  }
+  if (latencyHistory.length < 2) return;
+  const maxV = Math.max(40, ...latencyHistory) * 1.15;
+  const pts = latencyHistory.map((v, i) => {
+    const x = (i / (latencyHistory.length - 1)) * 180;
+    const y = 30 - Math.min(26, (v / maxV) * 26);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  document.querySelector('#spark-line').setAttribute('points', pts);
+}
+
+function parseMetrics(raw) {
+  const m = new Map();
+  for (const li of raw.querySelectorAll('li[data-k][data-v]')) {
+    const v = Number(li.dataset.v);
+    if (Number.isFinite(v)) m.set(li.dataset.k, v);
+  }
+  return m;
+}
+
+function render(raw) {
+  const m = parseMetrics(raw);
+
+  // 1. HTTPS & Latency Gauge
+  const httpsUp = m.get('https') === 1;
+  const probeAge = m.get('probeAge');
+  const latency = m.get('latency') ?? 0;
+  const httpsState = !httpsUp ? 'bad' : (probeAge > 25 ? 'warn' : 'good');
+  document.querySelector('#card-https').dataset.state = httpsState;
+  const hb = document.querySelector('#https-badge');
+  hb.className = 'badge ' + httpsState;
+  hb.textContent = httpsUp ? (probeAge > 25 ? '采样偏旧' : '200 正常') : '探测失败';
+  const rHttps = document.querySelector('#ring-https');
+  rHttps.style.strokeDashoffset = httpsUp ? '0' : String(CIRC);
+  rHttps.style.stroke = httpsState === 'good' ? '#10b981' : httpsState === 'warn' ? '#f59e0b' : '#e11d48';
+  document.querySelector('#ring-https-txt').textContent = httpsUp ? '100%' : '0%';
+  document.querySelector('#https-ms').textContent = httpsUp ? latency.toFixed(1) + ' ms' : '不可达';
+  document.querySelector('#probe-age').textContent = probeAge !== undefined ? '距最近探测 ' + Math.max(0, Math.round(probeAge)) + ' 秒' : '等待探针';
+  if (httpsUp) updateSparkline(latency);
+
+  // 2. VIP Ownership & LB Health
+  const v100 = m.get('vip_100_lb01') === 1 ? 'lb01' : m.get('vip_100_lb02') === 1 ? 'lb02' : 'none';
+  const v101 = m.get('vip_101_lb02') === 1 ? 'lb02' : m.get('vip_101_lb01') === 1 ? 'lb01' : 'none';
+  const lb01Up = m.get('lb_lb01') === 1;
+  const lb02Up = m.get('lb_lb02') === 1;
+  const lb01Ka = m.get('unit/192.168.100.21:9100/keepalived.service');
+  const lb02Ka = m.get('unit/192.168.100.22:9100/keepalived.service');
+  const vipDrifted = (v100 === 'lb02' || v101 === 'lb01');
+  const vipState = (v100 === 'none') ? 'bad' : (vipDrifted || !lb01Up || !lb02Up || lb01Ka === 0 || lb02Ka === 0) ? 'warn' : 'good';
+  document.querySelector('#card-vip').dataset.state = vipState;
+  const vb = document.querySelector('#vip-badge');
+  vb.className = 'badge ' + vipState;
+  vb.textContent = v100 === 'none' ? 'VIP 不可达' : vipDrifted ? 'VIP 已漂移接管' : '双活归属正常';
+  const o100 = document.querySelector('#vip100-owner');
+  o100.className = 'badge ' + (v100 === 'lb01' ? 'good' : v100 === 'lb02' ? 'warn' : 'bad');
+  o100.textContent = v100 === 'lb01' ? 'LB01 (主)' : v100 === 'lb02' ? 'LB02 (已漂移)' : '无响应';
+  const o101 = document.querySelector('#vip101-owner');
+  o101.className = 'badge ' + (v101 === 'lb02' ? 'good' : v101 === 'lb01' ? 'warn' : 'bad');
+  o101.textContent = v101 === 'lb02' ? 'LB02 (主)' : v101 === 'lb01' ? 'LB01 (已漂移)' : '无响应';
+  document.querySelector('#vip-desc').textContent = vipDrifted
+    ? '主备自动接管生效，门户持续在线'
+    : 'LB01 持 .100 · LB02 持 .101';
+
+  // 3. Web Traffic Split Donut Gauge
+  const w1Up = m.get('web_web01') === 1;
+  const w2Up = m.get('web_web02') === 1;
+  const w1Pct = Math.round(m.get('share_web01') ?? 0);
+  const w2Pct = Math.round(m.get('share_web02') ?? 0);
+  const wOk = Math.round(m.get('webOk') ?? 0);
+  const webState = (!w1Up && !w2Up) ? 'bad' : (!w1Up || !w2Up) ? 'warn' : 'good';
+  document.querySelector('#card-web').dataset.state = webState;
+  const wokb = document.querySelector('#web-ok-badge');
+  wokb.className = 'badge ' + (wOk === 6 ? 'good' : wOk > 0 ? 'warn' : 'bad');
+  wokb.textContent = wOk + '/6 ' + (wOk === 6 ? '无 502' : '有失败');
+  const rW1 = document.querySelector('#ring-w1');
+  const rW2 = document.querySelector('#ring-w2');
+  rW1.style.strokeDashoffset = String(CIRC * (1 - w1Pct / 100));
+  rW2.style.strokeDashoffset = String(wOk > 0 ? 0 : CIRC);
+  document.querySelector('#ring-web-txt').textContent = w1Pct + '/' + w2Pct;
+  document.querySelector('#web-share-val').textContent = 'W1 ' + w1Pct + '% · W2 ' + w2Pct + '%';
+  document.querySelector('#web-share-sub').textContent = !w1Up && w2Up
+    ? 'Web01 已摘除 · Web02 接管 100%'
+    : !w2Up && w1Up
+    ? 'Web02 已摘除 · Web01 接管 100%'
+    : (w1Up && w2Up ? '双 Web 负载均衡轮询正常' : '双 Web 均离线');
+
+  // 4. Database Read/Write Path Gauge (mysqld status via node_exporter systemd collector — preserves strict DB firewall)
+  const db1Up = m.get('unit/192.168.100.41:9100/mysqld.service') === 1;
+  const db2Up = m.get('unit/192.168.100.42:9100/mysqld.service') === 1;
+  const rRep = m.get('route_replica') === 1;
+  const rPri = m.get('route_primary') === 1;
+  const dbState = (!db1Up && !db2Up) ? 'bad' : (!db1Up || !db2Up || rPri) ? 'warn' : 'good';
+  document.querySelector('#card-db').dataset.state = dbState;
+  const dbb = document.querySelector('#db-badge');
+  dbb.className = 'badge ' + dbState;
+  dbb.textContent = !db1Up ? '只读保护模式' : (!db2Up || rPri) ? '已降级主库读' : '读写分离正常';
+  const rBadge = document.querySelector('#db-read-badge');
+  rBadge.className = 'badge ' + (rRep ? 'good' : rPri ? 'warn' : 'bad');
+  rBadge.textContent = rRep ? '从库 replica' : rPri ? '回退主库 primary' : '读取异常';
+  const wBadge = document.querySelector('#db-write-badge');
+  wBadge.className = 'badge ' + (db1Up ? 'good' : 'bad');
+  wBadge.textContent = db1Up ? '主库 db01 可写' : '主库离线 (写入暂停)';
+  document.querySelector('#db-desc').textContent = !db1Up
+    ? '主库停服：公告仍由从库只读提供'
+    : !db2Up ? '从库停服：应用已自动回退主库读取' : '主库负责反馈写入 · 从库分担公告读取';
+
+  // 5. 4-Tier Live Topology Cards
+  const dns1Up = m.get('dns_dns01') === 1;
+  const dns2Up = m.get('dns_db02') === 1;
+  setNode('dns01', dns1Up ? 'good' : 'bad', dns1Up ? '在线' : 'named 离线');
+  const td1 = document.querySelector('#tag-dns01');
+  td1.className = 'badge ' + (dns1Up ? 'good' : 'bad');
+  td1.textContent = dns1Up ? '主解析正常' : '停止响应 · 转备 DNS';
+
+  setNode('dns02', dns2Up ? (dns1Up ? 'good' : 'warn') : 'bad', dns2Up ? (dns1Up ? '在线' : '接管解析') : '离线');
+  const td2 = document.querySelector('#tag-dns02');
+  td2.className = 'badge ' + (dns2Up ? (dns1Up ? 'muted' : 'warn') : 'bad');
+  td2.textContent = dns2Up ? (dns1Up ? '区域同步就绪' : '正在接管域名解析') : '备解析离线';
+
+  const lb1Tags = [];
+  if (v100 === 'lb01') lb1Tags.push(['good', '持有 VIP .100']);
+  if (v101 === 'lb01') lb1Tags.push(['warn', '接管 VIP .101']);
+  if (lb01Ka === 0) lb1Tags.push(['bad', 'keepalived 停']);
+  if (!lb01Up) lb1Tags.push(['bad', 'nginx 停']);
+  if (!lb1Tags.length) lb1Tags.push(['warn', '无 VIP (待恢复)']);
+  setNode('lb01', (!lb01Up || lb01Ka === 0) ? 'bad' : (v101 === 'lb01' ? 'warn' : 'good'), (!lb01Up || lb01Ka === 0) ? '异常' : '在线', lb1Tags);
+
+  const lb2Tags = [];
+  if (v101 === 'lb02') lb2Tags.push(['good', '持有 VIP .101']);
+  if (v100 === 'lb02') lb2Tags.push(['warn', '接管 VIP .100']);
+  if (lb02Ka === 0) lb2Tags.push(['bad', 'keepalived 停']);
+  if (!lb02Up) lb2Tags.push(['bad', 'nginx 停']);
+  if (!lb2Tags.length) lb2Tags.push(['warn', '无 VIP (待恢复)']);
+  setNode('lb02', (!lb02Up || lb02Ka === 0) ? 'bad' : (v100 === 'lb02' ? 'warn' : 'good'), (!lb02Up || lb02Ka === 0) ? '异常' : (v100 === 'lb02' ? '接管主 VIP' : '在线'), lb2Tags);
+
+  setNode('web01', w1Up ? (!w2Up ? 'warn' : 'good') : 'bad', w1Up ? (!w2Up ? '单机接管' : '在线') : 'nginx 离线');
+  document.querySelector('#bar-web01').style.width = w1Pct + '%';
+  const tw1 = document.querySelector('#tag-web01');
+  tw1.className = 'badge ' + (w1Up ? (!w2Up ? 'warn' : 'good') : 'bad');
+  tw1.textContent = w1Up ? '流量占比 ' + w1Pct + '%' : '已自动摘除 (0%)';
+
+  setNode('web02', w2Up ? (!w1Up ? 'warn' : 'good') : 'bad', w2Up ? (!w1Up ? '单机接管' : '在线') : 'nginx 离线');
+  document.querySelector('#bar-web02').style.width = w2Pct + '%';
+  const tw2 = document.querySelector('#tag-web02');
+  tw2.className = 'badge ' + (w2Up ? (!w1Up ? 'warn' : 'good') : 'bad');
+  tw2.textContent = w2Up ? '流量占比 ' + w2Pct + '%' : '已自动摘除 (0%)';
+
+  setNode('db01', db1Up ? (!db2Up ? 'warn' : 'good') : 'bad', db1Up ? (!db2Up ? '读写接管' : '在线') : 'mysqld 离线');
+  const tdb1 = document.querySelector('#tag-db01');
+  tdb1.className = 'badge ' + (db1Up ? (!db2Up ? 'warn' : 'good') : 'bad');
+  tdb1.textContent = db1Up ? (!db2Up ? '接管降级读 + 写' : '主库正常写入') : '主库停服 · 写入保护';
+
+  setNode('db02', db2Up ? (!db1Up ? 'warn' : 'good') : 'bad', db2Up ? (!db1Up ? '只读兜底' : '在线') : 'mysqld 离线');
+  const tdb2 = document.querySelector('#tag-db02');
+  tdb2.className = 'badge ' + (db2Up ? (!db1Up ? 'warn' : 'good') : 'bad');
+  tdb2.textContent = db2Up ? (!db1Up ? '兜底承载公告只读' : '从库只读复制正常') : '从库停服 · 回退主库';
+
+  // 6. 7-Node Resource & Chronyd Matrix
+  let onlineCount = 0;
+  const chronyDownNodes = [];
+  const frag = document.createDocumentFragment();
+  for (const [host, role, name] of inventory) {
+    const inst = '192.168.100.' + host + ':9100';
+    const up = m.get('up/' + inst) === 1;
+    if (up) onlineCount += 1;
+
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.innerHTML = name + ' · ' + role + '<small>192.168.100.' + host + '</small>';
+    tr.append(th);
+
+    const tdUp = tr.insertCell();
+    tdUp.innerHTML = '<span class="badge ' + (up ? 'good' : 'bad') + '">' + (up ? '在线' : '离线') + '</span>';
+
+    const chUnit = m.get('unit/' + inst + '/chronyd.service');
+    const timex = m.get('timex/' + inst);
+    const offset = m.get('offset/' + inst);
+    const chOk = up && (chUnit === undefined ? timex === 1 : chUnit === 1);
+    if (up && !chOk) chronyDownNodes.push(name);
+    const tdCh = tr.insertCell();
+    tdCh.innerHTML = !up
+      ? '<span class="badge muted">—</span>'
+      : chOk
+      ? '<span class="badge good">已同步' + (offset !== undefined ? ' (' + offset.toFixed(1) + 'ms)' : '') + '</span>'
+      : '<span class="badge bad">chronyd 离线</span>';
+
+    for (const key of ['cpu', 'mem', 'disk']) {
+      const td = tr.insertCell();
+      const val = m.get(key + '/' + inst);
+      if (!up || val === undefined || val < 0 || val > 100) {
+        td.textContent = '—';
+        continue;
+      }
+      const cls = val >= 90 ? 'bad' : val >= 80 ? 'warn' : '';
+      td.innerHTML = '<span class="reading">' + val.toFixed(1) + '%<span class="track"><span class="' + cls + '" style="width:' + val + '%"></span></span></span>';
+    }
+    frag.append(tr);
+  }
+  document.querySelector('#nodes').replaceChildren(frag);
+  document.querySelector('#matrix-summary').textContent = '在线 ' + onlineCount + ' / ' + inventory.length + (chronyDownNodes.length ? ' · 时间同步异常：' + chronyDownNodes.join(', ') : ' · 全部时间已同步');
+
+  // 7. Top Fault-Impact Summary Banner
+  const issues = [];
+  if (!dns1Up) issues.push('主 DNS (dns01) 离线，备 DNS (db02) 接管');
+  if (lb01Ka === 0) issues.push('lb01 Keepalived 离线，VIP .100 已漂移至 ' + v100.toUpperCase());
+  if (!lb01Up) issues.push('lb01 Nginx 离线，流量已切至 LB02');
+  if (!lb02Up || lb02Ka === 0) issues.push('lb02 入口服务异常，VIP 由 LB01 接管');
+  if (!w1Up) issues.push('web01 Nginx 离线，web02 单机承接 100% 动态流量（' + wOk + '/6 成功）');
+  if (!w2Up) issues.push('web02 Nginx 离线，web01 单机承接 100% 动态流量（' + wOk + '/6 成功）');
+  if (!db2Up) issues.push('MySQL 从库 db02 离线，公告读流量已自动回退主库 db01');
+  if (!db1Up) issues.push('MySQL 主库 db01 离线，反馈写入受只读保护，从库仍可浏览公告');
+  if (chronyDownNodes.length) issues.push(chronyDownNodes.join('/') + ' 时间同步服务 chronyd 离线');
+
+  const banner = document.querySelector('#impact-banner');
+  const titleEl = document.querySelector('#impact-title');
+  const subEl = document.querySelector('#impact-sub');
+  if (!httpsUp) {
+    banner.dataset.level = 'bad';
+    titleEl.textContent = '【服务中断告警】主入口 HTTPS 探测失败';
+    subEl.textContent = issues.length ? issues.join('；') : '请立即检查入口 VIP、Nginx 及后端状态。';
+  } else if (issues.length) {
+    banner.dataset.level = 'warn';
+    titleEl.textContent = '【故障自动接管中】集群检测到 ' + issues.length + ' 项异常，门户业务持续在线（200 OK）';
+    subEl.textContent = issues.join(' ｜ ');
+  } else {
+    banner.dataset.level = 'good';
+    titleEl.textContent = '全链路健康运行：7/7 节点在线 · 入口双活 · Web 均衡 · 主从读写分离';
+    subEl.textContent = '当前 VIP .100 在 LB01，.101 在 LB02，Web01/Web02 分流 ' + w1Pct + '%/' + w2Pct + '%，读库路由 replica，时间同步正常。';
+  }
+
+  // 8. Diff & Record Real-Time Fault Events
+  const snap = {
+    dns1Up, lb01Up, lb02Up, lb01Ka: lb01Ka !== 0, lb02Ka: lb02Ka !== 0,
+    v100, v101, w1Up, w2Up, db1Up, db2Up, rRep, rPri,
+    chronyDown: chronyDownNodes.join(',')
+  };
+  if (!prevSnap && issues.length && !events.length) {
+    for (const msg of issues) addEvent('warn', '【当前活跃切换】' + msg);
+  }
+  if (prevSnap) {
+    if (prevSnap.v100 !== snap.v100) addEvent(snap.v100 === 'lb01' ? 'good' : 'warn', '【VIP 切换】主入口 VIP .100 归属变更：' + prevSnap.v100.toUpperCase() + ' → ' + snap.v100.toUpperCase());
+    if (prevSnap.lb01Ka !== snap.lb01Ka) addEvent(snap.lb01Ka ? 'good' : 'bad', snap.lb01Ka ? '【服务恢复】lb01 keepalived 已恢复在线' : '【故障触发】lb01 keepalived 停止运行');
+    if (prevSnap.lb01Up !== snap.lb01Up) addEvent(snap.lb01Up ? 'good' : 'bad', snap.lb01Up ? '【服务恢复】lb01 nginx 已恢复在线' : '【故障触发】lb01 nginx 停止运行');
+    if (prevSnap.w1Up !== snap.w1Up) addEvent(snap.w1Up ? 'good' : 'bad', snap.w1Up ? '【服务恢复】web01 nginx 恢复，重新加入负载均衡池' : '【故障触发】web01 nginx 离线 → 流量自动切至 web02 (100%)');
+    if (prevSnap.w2Up !== snap.w2Up) addEvent(snap.w2Up ? 'good' : 'bad', snap.w2Up ? '【服务恢复】web02 nginx 恢复，重新加入负载均衡池' : '【故障触发】web02 nginx 离线 → 流量自动切至 web01 (100%)');
+    if (prevSnap.dns1Up !== snap.dns1Up) addEvent(snap.dns1Up ? 'good' : 'bad', snap.dns1Up ? '【服务恢复】主 DNS (dns01) named 已恢复解析' : '【故障触发】主 DNS (dns01) named 离线 → 由备 DNS (db02) 兜底');
+    if (prevSnap.db2Up !== snap.db2Up) addEvent(snap.db2Up ? 'good' : 'bad', snap.db2Up ? '【服务恢复】MySQL 从库 db02 已恢复，读流量切回从库' : '【故障触发】MySQL 从库 db02 离线 → 公告读取自动回退主库 db01');
+    if (prevSnap.db1Up !== snap.db1Up) addEvent(snap.db1Up ? 'good' : 'bad', snap.db1Up ? '【服务恢复】MySQL 主库 db01 已恢复写入能力' : '【故障触发】MySQL 主库 db01 离线 → 触发只读降级保护');
+    if (prevSnap.chronyDown !== snap.chronyDown) addEvent(snap.chronyDown ? 'bad' : 'good', snap.chronyDown ? '【基线告警】节点时间同步 chronyd 离线：' + snap.chronyDown : '【基线恢复】全部节点 chronyd 时间同步已恢复');
+  }
+  prevSnap = snap;
+  document.querySelector('#update-time').textContent = '最近刷新 ' + nowClock() + (paused ? ' · 已暂停' : ' · 每 3 秒更新');
 }
 
 async function refresh() {
   if (refreshing) return;
   refreshing = true;
-  refreshButton.disabled = true;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  refreshBtn.disabled = true;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 5000);
   try {
-    const response = await fetch(location.href, { cache: 'no-store', signal: controller.signal });
-    if (!response.ok) throw new Error(String(response.status));
-    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const res = await fetch(location.href, { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) throw new Error(String(res.status));
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
     const raw = doc.querySelector('#metric-source');
-    if (!raw) throw new Error('缺少采样数据区');
+    if (!raw) throw new Error('missing source');
     render(raw);
     source.replaceChildren(...raw.children);
-    lastUpdated = Date.now();
-    refreshFailed = false;
   } catch {
-    refreshFailed = true;
+    document.querySelector('#update-time').textContent = '刷新超时 (' + nowClock() + ') · 若主入口故障请切带外 :9090';
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(t);
     refreshing = false;
-    refreshButton.disabled = false;
-    showUpdate();
+    refreshBtn.disabled = false;
   }
 }
 
-refreshButton.addEventListener('click', refresh);
-pauseButton.addEventListener('click', () => {
+refreshBtn.addEventListener('click', refresh);
+pauseBtn.addEventListener('click', () => {
   paused = !paused;
-  pauseButton.textContent = paused ? '恢复自动刷新' : '暂停自动刷新';
-  showUpdate();
-  if (!paused && !document.hidden) refresh();
+  pauseBtn.textContent = paused ? '恢复刷新' : '暂停刷新';
+  if (!paused) refresh();
 });
-function updateThemeButton() {
-  themeButton.textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式';
+document.querySelector('#clear-events').addEventListener('click', () => {
+  events = [];
+  try { sessionStorage.removeItem('portal-fault-events'); } catch {}
+  renderEvents();
+});
+function syncThemeBtn() {
+  themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式';
 }
-updateThemeButton();
-themeButton.addEventListener('click', () => {
+syncThemeBtn();
+themeBtn.addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme !== 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  updateThemeButton();
-  try {
-    localStorage.setItem('portal-monitor-theme', document.documentElement.dataset.theme);
-  } catch {}
+  const val = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = val;
+  syncThemeBtn();
+  try { localStorage.setItem('portal-theme', val); localStorage.setItem('portal-monitor-theme', val); } catch {}
 });
+
+renderEvents();
 render(source);
-source.open = false;
-lastUpdated = Date.now();
-showUpdate();
-document.querySelector('#dashboard').hidden = false;
-document.querySelector('#controls').hidden = false;
-setInterval(() => { if (!paused && !document.hidden) refresh(); }, 15000);
-document.addEventListener('visibilitychange', () => {
-  if (!paused && !document.hidden && Date.now() - lastUpdated >= 15000) refresh();
-});
+setInterval(() => { if (!paused && !document.hidden) refresh(); }, 3000);
 </script>
 </body>
 </html>

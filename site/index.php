@@ -139,8 +139,8 @@ $pageTitles = [
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title><?=escape($pageTitles[$page])?></title>
   <script>try{if(localStorage.getItem('portal-theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
-  <link rel="stylesheet" href="/assets/ui/style.css">
-  <script src="/assets/ui/portal.js" defer></script>
+  <link rel="stylesheet" href="/assets/ui/style.css?v=20261224">
+  <script src="/assets/ui/portal.js?v=20261224" defer></script>
 </head>
 <body>
   <a class="skip" href="#main-content">跳至正文</a>
@@ -151,6 +151,7 @@ $pageTitles = [
       <a href="/?page=notices" class="<?=$page === 'notices' ? 'is-current' : ''?>" <?=$page === 'notices' ? 'aria-current="page"' : ''?>>通知公告</a>
       <a href="/?page=feedback" class="<?=$page === 'feedback' ? 'is-current' : ''?>" <?=$page === 'feedback' ? 'aria-current="page"' : ''?>>意见反馈</a>
       <a href="/?page=help" class="<?=$page === 'help' ? 'is-current' : ''?>" <?=$page === 'help' ? 'aria-current="page"' : ''?>>帮助与状态</a>
+      <a href="/monitor/" class="nav-monitor"><span class="nav-live-dot" aria-hidden="true"></span>运行监控</a>
     </nav>
     <button type="button" id="portal-theme" class="theme" hidden>深色模式</button>
   </div></header>
@@ -222,10 +223,10 @@ $pageTitles = [
               <strong>教学实训通知</strong>
               <p>查看课程实训与答辩安排</p>
             </a>
-            <a class="svc-tile" href="http://192.168.100.11:9090/consoles/portal.html" target="_blank" rel="noopener">
-              <span class="svc-badge svc-badge-alt">仅内网 .1</span>
-              <strong>七节点监控看板</strong>
-              <p>Prometheus 实时状态总表</p>
+            <a class="svc-tile svc-tile-monitor" href="/monitor/">
+              <span class="svc-badge svc-badge-live">实时仪表盘</span>
+              <strong>集群运行监控</strong>
+              <p>四层拓扑、分流环图与故障事件流</p>
             </a>
             <a class="svc-tile" href="https://dual.portal.edu.cn/" target="_blank" rel="noopener">
               <span class="svc-badge svc-badge-alt">双 VIP</span>
@@ -331,7 +332,7 @@ $pageTitles = [
             <dt>后端服务节点</dt><dd><code><?=escape($node)?></code></dd>
             <dt>数据读取路径</dt><dd><?=escape($readStatus)?></dd>
             <dt>服务器时间</dt><dd><time id="live-clock" datetime="<?=$responseTime->format(DateTimeInterface::ATOM)?>" data-epoch="<?=$responseTime->getTimestamp()?>"><?=$responseTime->format('Y-m-d H:i:s')?></time>（北京时间）</dd>
-            <dt>监控看板入口</dt><dd><a href="http://192.168.100.11:9090/consoles/portal.html" target="_blank" rel="noopener">192.168.100.11:9090/consoles/portal.html</a>（仅内网 .1）</dd>
+            <dt>运行监控入口</dt><dd><a href="/monitor/">同域运行监控（/monitor/）</a> · <a href="http://192.168.100.11:9090/consoles/portal.html" target="_blank" rel="noopener">带外直连 :9090</a></dd>
           </dl>
         </section>
 

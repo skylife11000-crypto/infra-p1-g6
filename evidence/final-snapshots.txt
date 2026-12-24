@@ -1,8 +1,55 @@
-LAPTOP-433NH1Q5 2026-12-22 11:03:05 +08:00
-portal-dns01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
-portal-lb01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
-portal-lb02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
-portal-web01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
-portal-web02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
-portal-db01  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
-portal-db02  snapshots=[snap-base-20261215, snap-final-20261215, snap-final-20261216, snap-final-20261222]  verified
+=== portal-dns01 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
+
+=== portal-lb01 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
+
+=== portal-lb02 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
+
+=== portal-web01 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
+
+=== portal-web02 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
+
+=== portal-db01 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
+
+=== portal-db02 ===
+Total snapshots: 5
+snap-base-20261215
+snap-final-20261215
+snap-final-20261216
+snap-final-20261222
+snap-final-20261224
